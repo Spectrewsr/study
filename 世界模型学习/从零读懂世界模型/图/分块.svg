@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="674" viewBox="0 0 1000 674" role="img" aria-labelledby="title desc">
+  <title id="title">分块重排，把 2×2 的块展开成一行</title>
+  <desc id="desc">单通道的 4×4 网格按行放入 1 到 16。先读左上块，再读右上块、左下块和右下块，每块内也逐行读取。得到四行，依次是 1、2、5、6，3、4、7、8，9、10、13、14，11、12、15、16。知道顺序即可拼回原网格。Cosmos3-Edge 的单个潜帧从 16×16×48 重排为 64 行，每行 192 个数。</desc>
+  <rect x="0" y="0" width="1000" height="674" rx="0" fill="#FFFDF9"/>
+  <g font-family="Microsoft YaHei, Noto Sans SC, PingFang SC, Source Han Sans SC, sans-serif">
+    <text x="40" y="53" fill="#153B44" font-size="33" font-weight="700" text-anchor="start">一个 2 × 2 的块，怎样排成一行？</text>
+    <text x="960" y="51" fill="#46626B" font-size="20" font-weight="600" text-anchor="end">分块重排  ·  Patchify</text>
+    <path d="M40 76H960" fill="none" stroke="#CCDCD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="191" y="119" fill="#153B44" font-size="22" font-weight="700" text-anchor="middle">4 × 4 单通道，按行填数</text>
+    <text x="795" y="119" fill="#153B44" font-size="22" font-weight="700" text-anchor="middle">每个小块占一行</text>
+    <g id="block-1">
+      <rect x="48" y="144" width="136" height="136" rx="11" fill="#CFEBE0" stroke="#267C69" stroke-width="2"/><path d="M116 146V278 M50 212H182" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="82" y="188" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">1</text>
+      <text x="150" y="188" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">2</text>
+      <text x="82" y="256" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">5</text>
+      <text x="150" y="256" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">6</text>
+    </g>
+    <g id="block-2">
+      <rect x="198" y="144" width="136" height="136" rx="11" fill="#F8E3CC" stroke="#AB551D" stroke-width="2"/><path d="M266 146V278 M200 212H332" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="232" y="188" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">3</text>
+      <text x="300" y="188" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">4</text>
+      <text x="232" y="256" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">7</text>
+      <text x="300" y="256" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">8</text>
+    </g>
+    <g id="block-3">
+      <rect x="48" y="294" width="136" height="136" rx="11" fill="#D9EAF4" stroke="#286486" stroke-width="2"/><path d="M116 296V428 M50 362H182" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="82" y="338" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">9</text>
+      <text x="150" y="338" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">10</text>
+      <rect x="56" y="372" width="52" height="48" rx="9" fill="#286486"/><text x="82" y="406" fill="#FFFFFF" font-size="28" font-weight="700" text-anchor="middle">13</text>
+      <text x="150" y="406" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">14</text>
+    </g>
+    <g id="block-4">
+      <rect x="198" y="294" width="136" height="136" rx="11" fill="#E9E2F2" stroke="#715383" stroke-width="2"/><path d="M266 296V428 M200 362H332" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="232" y="338" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">11</text>
+      <text x="300" y="338" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">12</text>
+      <text x="232" y="406" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">15</text>
+      <text x="300" y="406" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">16</text>
+    </g>
+    <text x="449" y="234" fill="#0D766B" font-size="23" font-weight="700" text-anchor="middle">先左后右</text>
+    <text x="449" y="267" fill="#0D766B" font-size="23" font-weight="700" text-anchor="middle">再换到下一行</text>
+    <path d="M382 293H506" fill="none" stroke="#108575" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(516 293) rotate(0)" d="M0 0 -15 -8 -15 8Z" fill="#108575"/>
+    <text x="449" y="337" fill="#46626B" font-size="20" font-weight="400" text-anchor="middle">块内也按行读</text>
+    <g id="row-1">
+      <text x="613" y="184" fill="#267C69" font-size="22" font-weight="700" text-anchor="end">左上块</text><rect x="637" y="145" width="316" height="62" rx="10" fill="#CFEBE0" stroke="#267C69" stroke-width="2"/><path d="M716 147V205" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M795 147V205" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M874 147V205" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="676.5" y="186" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">1</text>
+      <text x="755.5" y="186" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">2</text>
+      <text x="834.5" y="186" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">5</text>
+      <text x="913.5" y="186" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">6</text>
+    </g>
+    <g id="row-2">
+      <text x="613" y="258" fill="#AB551D" font-size="22" font-weight="700" text-anchor="end">右上块</text><rect x="637" y="219" width="316" height="62" rx="10" fill="#F8E3CC" stroke="#AB551D" stroke-width="2"/><path d="M716 221V279" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M795 221V279" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M874 221V279" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="676.5" y="260" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">3</text>
+      <text x="755.5" y="260" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">4</text>
+      <text x="834.5" y="260" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">7</text>
+      <text x="913.5" y="260" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">8</text>
+    </g>
+    <g id="row-3">
+      <text x="613" y="332" fill="#286486" font-size="22" font-weight="700" text-anchor="end">左下块</text><rect x="637" y="293" width="316" height="62" rx="10" fill="#D9EAF4" stroke="#286486" stroke-width="2"/><path d="M716 295V353" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M795 295V353" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M874 295V353" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="676.5" y="334" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">9</text>
+      <text x="755.5" y="334" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">10</text>
+      <rect x="808.5" y="300" width="52" height="48" rx="9" fill="#286486"/><text x="834.5" y="334" fill="#FFFFFF" font-size="28" font-weight="700" text-anchor="middle">13</text>
+      <text x="913.5" y="334" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">14</text>
+    </g>
+    <g id="row-4">
+      <text x="613" y="406" fill="#715383" font-size="22" font-weight="700" text-anchor="end">右下块</text><rect x="637" y="367" width="316" height="62" rx="10" fill="#E9E2F2" stroke="#715383" stroke-width="2"/><path d="M716 369V427" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M795 369V427" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M874 369V427" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="676.5" y="408" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">11</text>
+      <text x="755.5" y="408" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">12</text>
+      <text x="834.5" y="408" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">15</text>
+      <text x="913.5" y="408" fill="#153B44" font-size="28" font-weight="600" text-anchor="middle">16</text>
+    </g>
+    <rect x="48" y="456" width="52" height="42" rx="9" fill="#286486"/>
+    <text x="74" y="486" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle">13</text>
+    <text x="218" y="485" fill="#153B44" font-size="21" font-weight="600" text-anchor="middle">原图第 4 行第 1 列</text>
+    <path d="M336 477H395" fill="none" stroke="#108575" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(405 477) rotate(0)" d="M0 0 -15 -8 -15 8Z" fill="#108575"/>
+    <text x="531" y="485" fill="#286486" font-size="21" font-weight="700" text-anchor="middle">左下块的第 3 个数</text>
+    <path d="M657 477H716" fill="none" stroke="#108575" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(726 477) rotate(0)" d="M0 0 -15 -8 -15 8Z" fill="#108575"/>
+    <text x="850" y="485" fill="#153B44" font-size="21" font-weight="600" text-anchor="middle">新表第 3 行第 3 列</text>
+    <rect x="0" y="518" width="1000" height="156" rx="0" fill="#EAF5F0"/>
+    <text x="45" y="563" fill="#153B44" font-size="25" font-weight="700" text-anchor="start">Cosmos3-Edge 的一个潜帧</text>
+    <text x="950" y="563" fill="#0D766B" font-size="29" font-weight="700" text-anchor="end">16 × 16 × 48   →   64 × 192</text>
+    <text x="45" y="605" fill="#153B44" font-size="22" font-weight="500" text-anchor="start">每边 16 ÷ 2 = 8 块，共 8 × 8 = 64 行</text>
+    <text x="952" y="605" fill="#153B44" font-size="21" font-weight="500" text-anchor="end">每块 2 × 2 个位置，每行 2 × 2 × 48 = 192 个数</text>
+    <text x="45" y="647" fill="#46626B" font-size="19" font-weight="400" text-anchor="start">上图用单通道演示。实际通道顺序依实现而定。知道排列规则，就能把每个数放回原位。</text>
+  </g>
+</svg>

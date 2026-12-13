@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="670" viewBox="0 0 760 670" role="img" aria-labelledby="title desc">
+  <title id="title">四个位置，谁能读谁？</title>
+  <desc id="desc">简化的注意力可见性矩阵。行表示发出查询的位置，列表示被读的位置。文字只能读自己，首帧、动作、未来各能读文字、首帧、动作和未来。下方的对照实验只改一格，未来不再能读动作。</desc>
+  <rect width="760" height="670" fill="#FFFDF9"/>
+  <g font-family="Microsoft YaHei, Noto Sans SC, PingFang SC, Source Han Sans SC, sans-serif">
+    <text x="34" y="54" fill="#153B44" font-size="36" font-weight="700" text-anchor="start">四个位置，谁能读谁？</text>
+    <path transform="translate(474 42) scale(0.82)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="499" y="51" fill="#186A57" font-size="26" font-weight="600" text-anchor="start">能读</text>
+    <path transform="translate(604 42) scale(0.82)" d="M-11 -11L11 11M-11 11L11 -11" fill="none" stroke="#AA4823" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="628" y="51" fill="#AA4823" font-size="26" font-weight="600" text-anchor="start">不能读</text>
+    <path d="M36 79H724" fill="none" stroke="#C8DBD6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M194 121V110H338M578 110H722V121" fill="none" stroke="#AAC6C0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="458" y="119" fill="#46626B" font-size="26" font-weight="600" text-anchor="middle">谁被读（K、V）</text>
+    <text x="100" y="164" fill="#46626B" font-size="24" font-weight="600" text-anchor="middle">谁来查（Q）</text>
+    <text x="257" y="164" fill="#153B44" font-size="28" font-weight="700" text-anchor="middle">文字</text>
+    <text x="391" y="164" fill="#153B44" font-size="28" font-weight="700" text-anchor="middle">首帧</text>
+    <text x="525" y="164" fill="#153B44" font-size="28" font-weight="700" text-anchor="middle">动作</text>
+    <text x="659" y="164" fill="#153B44" font-size="28" font-weight="700" text-anchor="middle">未来</text>
+    <text x="100" y="222" fill="#153B44" font-size="29" font-weight="700" text-anchor="middle">文字</text>
+    <rect x="193" y="181" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(257 212) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="327" y="181" width="128" height="62" rx="8" fill="#FBE7D9"/>
+    <path transform="translate(391 212) scale(1)" d="M-11 -11L11 11M-11 11L11 -11" fill="none" stroke="#AA4823" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="461" y="181" width="128" height="62" rx="8" fill="#FBE7D9"/>
+    <path transform="translate(525 212) scale(1)" d="M-11 -11L11 11M-11 11L11 -11" fill="none" stroke="#AA4823" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="595" y="181" width="128" height="62" rx="8" fill="#AA4823"/>
+    <path transform="translate(659 212) scale(1)" d="M-11 -11L11 11M-11 11L11 -11" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="100" y="290" fill="#153B44" font-size="29" font-weight="700" text-anchor="middle">首帧</text>
+    <rect x="193" y="249" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(257 280) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="327" y="249" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(391 280) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="461" y="249" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(525 280) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="595" y="249" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(659 280) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="100" y="358" fill="#153B44" font-size="29" font-weight="700" text-anchor="middle">动作</text>
+    <rect x="193" y="317" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(257 348) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="327" y="317" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(391 348) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="461" y="317" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(525 348) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="595" y="317" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(659 348) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="100" y="426" fill="#153B44" font-size="29" font-weight="700" text-anchor="middle">未来</text>
+    <rect x="193" y="385" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(257 416) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="327" y="385" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(391 416) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="461" y="385" width="128" height="62" rx="8" fill="#186A57"/>
+    <path transform="translate(525 416) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="595" y="385" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(659 416) scale(1)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="51" y="468" width="39" height="38" rx="8" fill="#AA4823"/>
+    <path transform="translate(70.5 487) scale(0.67)" d="M-11 -11L11 11M-11 11L11 -11" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="103" y="497" fill="#AA4823" font-size="27" font-weight="700" text-anchor="start">文字不能读未来</text>
+    <rect x="420" y="468" width="39" height="38" rx="8" fill="#186A57"/>
+    <path transform="translate(439.5 487) scale(0.67)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="472" y="497" fill="#186A57" font-size="27" font-weight="700" text-anchor="start">未来能读动作</text>
+    <path d="M36 526H724" fill="none" stroke="#C8DBD6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="100" y="572" fill="#153B44" font-size="27" font-weight="700" text-anchor="middle">对照实验</text>
+    <text x="193" y="572" fill="#153B44" font-size="27" font-weight="600" text-anchor="start">只遮住「未来读动作」这一格</text>
+    <text x="100" y="631" fill="#153B44" font-size="29" font-weight="700" text-anchor="middle">未来</text>
+    <rect x="193" y="590" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(223 621) scale(0.66)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="274" y="630" fill="#186A57" font-size="25" font-weight="600" text-anchor="middle">文字</text>
+    <rect x="327" y="590" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(357 621) scale(0.66)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="408" y="630" fill="#186A57" font-size="25" font-weight="600" text-anchor="middle">首帧</text>
+    <rect x="461" y="590" width="128" height="62" rx="8" fill="#AA4823"/>
+    <path transform="translate(491 621) scale(0.66)" d="M-11 -11L11 11M-11 11L11 -11" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="542" y="630" fill="#FFFFFF" font-size="25" font-weight="600" text-anchor="middle">动作</text>
+    <rect x="595" y="590" width="128" height="62" rx="8" fill="#DEF1E8"/>
+    <path transform="translate(625 621) scale(0.66)" d="M-15 0L-4 10L15 -11" fill="none" stroke="#186A57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="676" y="630" fill="#186A57" font-size="25" font-weight="600" text-anchor="middle">未来</text>
+  </g>
+</svg>

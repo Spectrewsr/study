@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>从种子走到未来 · 跟着一个点走</title>
+<style>
+  :root {
+    color-scheme:light; font:15px/1.55 "Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;
+    --paper:#f5f4ed; --panel:#fffefa; --ink:#173942; --muted:#52696b; --rule:#d6dfd8;
+    --teal:#096b5b; --mint:#e0f1e9; --blue:#345eaa; --purple:#8a4079;
+    --orange:#b44c1b; --amber:#fceddf; --focus:#164dab; --axis:#76908c;
+    color:var(--ink); background:var(--paper);
+  }
+  * {box-sizing:border-box}
+  html {scroll-padding-top:76px}
+  body, h1, h2, p, figure {margin:0}
+  main {width:min(1180px,96%); margin:auto; padding:20px 0}
+  h1 {font-size:clamp(26px,3.4vw,35px); line-height:1.3; letter-spacing:.01em}
+  h2 {font-size:18px; line-height:1.4}
+  small, .small {font-size:13px; color:var(--muted)}
+  b, strong {font-weight:680}
+  a {color:var(--teal); text-underline-offset:4px}
+  button, input {font:inherit; cursor:pointer; color:inherit; touch-action:manipulation}
+  button {padding:0; border:0; background:none}
+  button:disabled {opacity:.44; cursor:default}
+  :is(button,a,summary,input):focus-visible, .choice input:focus-visible + span {
+    outline:3px solid var(--focus); outline-offset:3px; z-index:2;
+  }
+  svg {display:block; width:100%; height:auto; overflow:visible}
+  svg text {font-family:inherit; fill:var(--muted); font-size:14px}
+  .hidden {width:1px; height:1px; overflow:hidden; position:absolute; clip-path:inset(50%)}
+  .row {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .links {display:flex; align-items:center; gap:17px; font-size:14px}
+  .intro {margin:5px 0 14px; color:var(--muted)}
+  .pin {color:var(--orange)}
+  .moving {color:var(--teal)}
+  .exact {color:var(--blue)}
+  .score {color:var(--purple)}
+  .teal-dot, .orange-dot, .blue-dot {display:inline-block; width:10px; height:10px; vertical-align:baseline; margin-right:5px; border-radius:50%}
+  .teal-dot {background:var(--teal)}
+  .orange-dot {border:2px solid var(--orange)}
+  .blue-dot {border:2px solid var(--blue); border-radius:1px; transform:rotate(45deg); margin-right:6px}
+  .panel {min-width:0; background:var(--panel); border:1px solid var(--rule); border-radius:16px; padding:15px 17px}
+  .modes {display:flex; align-items:center; gap:18px; flex-wrap:wrap}
+  .shortcut {margin-left:auto; font-size:14px; color:var(--teal); text-decoration:underline; text-underline-offset:4px; padding:7px 2px; white-space:nowrap}
+  .choices {display:flex; padding:3px; gap:4px; border-radius:13px; border:1px solid var(--rule); background:#eaeee7}
+  .choice {position:relative; display:flex; align-items:center; cursor:pointer; flex:1}
+  .choice input {position:absolute; margin:0; width:100%; height:100%; opacity:0; cursor:pointer}
+  .choice span {
+    display:block; width:100%; padding:8px 15px; min-height:39px; text-align:center; white-space:nowrap;
+    background:#fffefa; color:#314d4d; border:1px solid var(--rule); border-radius:10px; font-size:14px; font-weight:600;
+  }
+  .choices span {border-color:transparent; background:transparent}
+  .choice:hover input:not(:checked) + span {background:#f8faf5}
+  .choice input:checked + span {background:var(--ink); color:white; border-color:var(--ink)}
+  .preset {display:flex; align-items:center; gap:8px}
+  .preset:last-child {flex:1}
+  .preset > b {font-size:14px}
+  .or {color:var(--muted); font-size:13px}
+  .transport {
+    display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:3;
+    gap:18px; padding:10px 0 13px; background:var(--paper);
+  }
+  .slider {display:grid; grid-template-columns:auto 1fr auto; align-items:center; flex:1; gap:13px}
+  #phase, #progress {white-space:nowrap; font-size:14px; color:var(--muted)}
+  #progress {min-width:6.8em; text-align:right}
+  #sigma {font-size:21px; color:var(--teal); min-width:5.5ch; display:inline-block}
+  #walk {width:100%; min-width:30px; height:36px; margin:0; accent-color:var(--teal); touch-action:pan-y}
+  .actions {display:flex; align-items:center; gap:8px}
+  .action {border:1px solid #a1b5ac; background:var(--panel); color:var(--teal); padding:8px 14px; min-height:41px; border-radius:10px; font-weight:650; font-size:14px}
+  .action.primary {color:white; background:var(--teal); border-color:var(--teal)}
+  .action:hover:not(:disabled) {color:white; background:var(--ink); border-color:var(--ink)}
+  .panels {display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.16fr) minmax(0,1fr); gap:12px}
+  .panels > section {display:flex; flex-direction:column}
+  .sub {font-size:13px; color:var(--muted); margin:4px 0}
+  .dial-row {display:flex; gap:8px; justify-content:center; margin:8px 0}
+  .dial {min-width:0; flex:1; text-align:center}
+  .dial h3 {font-weight:650; margin:0; font-size:14px}
+  .dial svg {max-width:120px; margin:4px auto}
+  .dial p {font-weight:650; font-size:15px}
+  .dial .directions {color:var(--muted); font-size:13px; font-weight:500}
+  .dial text {font-size:12px}
+  .dial circle.center {fill:var(--orange); stroke:white; stroke-width:2}
+  .vector {fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:3}
+  .read-current {margin:10px 0; display:flex; gap:9px; align-items:center; justify-content:space-between; background:var(--mint); border-radius:10px; padding:9px 11px; color:var(--teal); font-size:14px}
+  .annotation {font-size:14px; border-top:1px solid var(--rule); margin-top:auto; padding-top:10px; color:#304f51; min-height:55px}
+  .err {font-size:13px; color:var(--muted)}
+  .err b {color:var(--ink); font-size:15px}
+  .main-map {max-height:265px; margin:0 auto}
+  .main-map .ref {stroke:var(--blue); stroke-dasharray:6 5; stroke-width:2.8; fill:none}
+  .main-map .drawn {stroke:var(--teal); stroke-width:3.5; fill:none; stroke-linecap:round; stroke-linejoin:round}
+  .main-map .grid, .cloud .grid {stroke:#dae5e0; fill:none; stroke-width:1.1}
+  .main-map .axis, .cloud .axis {stroke:var(--axis); fill:none; stroke-linecap:round; stroke-width:1.5}
+  .coordinates {border-top:1px solid var(--rule); padding-top:8px; margin-top:auto}
+  .coordinates .row {font-size:15px; min-height:25px}
+  .coordinates .row span {font-size:14px}
+  .cloud {max-height:224px; margin:auto}
+  .cloud .particle {transform-origin:0 0; transition:transform .19s ease-out}
+  .legend {display:flex; justify-content:center; align-items:center; gap:16px; margin:3px 0 10px; font-size:13px}
+  .sample-count {color:var(--muted); font-size:13px}
+  .sample-count b {font-size:16px; color:var(--ink)}
+  .ledger {margin-top:12px}
+  .calc-title {display:flex; gap:8px; flex-wrap:wrap; align-items:baseline; justify-content:space-between}
+  .calculation {display:flex; align-items:center; justify-content:space-around; gap:8px; margin:10px 0}
+  .term {display:flex; flex:1; min-width:0; align-items:center; justify-content:center; flex-direction:column; gap:2px}
+  .term b {font-size:clamp(14px,1.7vw,19px); line-height:1.4; white-space:nowrap}
+  .term small {font-size:13px}
+  .term.result {background:var(--mint); padding:6px 4px; border-radius:10px}
+  .term.delta {flex:.66}
+  .op {font-size:22px; color:var(--muted); font-weight:500; margin-top:18px}
+  .tip {font-size:14px; color:var(--muted); border-top:1px solid var(--rule); padding-top:8px}
+  .tip b {color:var(--ink)}
+  .footer {padding:11px 2px 4px; align-items:baseline}
+  .more {display:grid; gap:12px; grid-template-columns:1fr 1fr; margin-top:12px; align-items:start}
+  details.panel {padding:12px 16px; border-radius:13px}
+  details:not([open]) {background:#f9faf5}
+  details p {font-size:14px; margin-top:10px}
+  summary {cursor:pointer; font-weight:650}
+  .math {padding:9px 11px; background:#f0f4ef; border-radius:10px; font-size:14px}
+  .math div + div {margin-top:5px}
+  .math {margin-top:9px; overflow-wrap:anywhere}
+  .mono {font-family:Consolas,"Microsoft YaHei",monospace}
+  table {width:100%; margin-top:11px; font-size:14px; border-collapse:collapse; text-align:right}
+  th, td {padding:7px; border-top:1px solid var(--rule)}
+  th:first-child, td:first-child {text-align:left}
+  th {font-size:13px; color:var(--muted)}
+  tbody button {color:var(--teal); font-weight:650; text-decoration:underline; text-underline-offset:4px; padding:3px 6px}
+  tbody tr.active {background:var(--mint)}
+  noscript {display:block; color:var(--orange)}
+  @media (prefers-reduced-motion:reduce) {.cloud .particle {transition:none}}
+  @media (min-width:936px) and (max-height:820px) {
+    main {padding-top:12px}
+    .intro {margin:4px 0 8px}
+    .transport {padding:6px 0 9px}
+    .panel {padding:12px 14px}
+    .dial-row {margin:4px 0}
+    .dial svg {max-width:100px}
+    .read-current {margin:7px 0}
+    .main-map {max-height:240px}
+    .cloud {max-height:210px}
+    .annotation {min-height:50px; padding-top:7px}
+    .ledger {margin-top:9px; padding:10px 16px}
+    .calculation {margin:6px 0}
+    .tip {padding-top:6px}
+  }
+  @media (max-width:1060px) {
+    .panels, .more {gap:9px}
+    .panel {padding:13px}
+    .annotation {font-size:13px; min-height:52px}
+    .dial p {font-size:13px}
+    .read-current {padding:7px; gap:3px; flex-wrap:wrap}
+    .modes {gap:10px}
+    .choice span {padding:8px 12px}
+    .shortcut {font-size:13px}
+    .coordinates .row {font-size:14px}
+    .term b {font-size:16px}
+  }
+  @media (max-width:935px) {
+    main {padding-top:14px}
+    .panels {grid-template-columns:1fr 1fr}
+    .panels .trajectory {grid-area:1 / 1 / 2 / 3; display:grid; grid-template-columns:1.1fr 1fr; gap:5px 18px}
+    .trajectory .map-holder {grid-area:1 / 1 / 4 / 2}
+    .trajectory .row.heading {align-self:end}
+    .trajectory .sub {align-self:center}
+    .coordinates {margin-top:0}
+    .annotation {min-height:52px}
+    .slider {gap:8px}
+    .action {padding:8px 11px}
+    .transport {gap:9px}
+    .op {font-size:19px}
+    .calculation {gap:4px}
+    .term b {font-size:14px}
+    .choice span {padding:8px}
+    .shortcut {font-size:12px}
+  }
+  @media (min-width:691px) and (max-width:865px) {
+    .or, .preset:first-child b {display:none}
+    .modes {gap:7px}
+    .preset {gap:5px}
+    .preset > b {font-size:13px}
+    .choice span {padding:9px 5px; font-size:13px}
+    .choices {gap:2px}
+    .shortcut span {display:none}
+  }
+  @media (max-width:800px) {
+    .modes {justify-content:space-between; gap:8px}
+    .or {display:none}
+    .preset {flex-wrap:wrap; gap:5px}
+    .choices {flex:1; gap:2px}
+    .choice span {font-size:13px; padding:9px 5px}
+    .transport {flex-wrap:wrap; padding:7px 0}
+    .actions {gap:4px}
+    .action {font-size:13px; padding:8px}
+    .slider {flex-basis:310px}
+    .more {grid-template-columns:1fr}
+    .calculation {display:grid; grid-template-columns:1fr 1fr; gap:7px}
+    .term, .term.delta {align-items:flex-start; padding:4px 8px; color:var(--ink)}
+    .term.result {padding:4px 8px}
+    .op {display:none}
+    .term b {font-size:16px}
+  }
+  @media (max-width:690px) {
+    html {scroll-padding-top:110px}
+    main {width:calc(100% - 24px); max-width:520px}
+    header .row {gap:5px}
+    .links {font-size:13px; gap:10px}
+    .intro {font-size:14px; margin-bottom:11px}
+    .modes {align-items:stretch; flex-direction:column}
+    .preset {flex:1; justify-content:space-between}
+    .preset b {font-size:13px}
+    .preset > .choice {flex:0 1 auto}
+    .choice span {font-size:13px; padding:9px 8px}
+    .transport {flex-direction:column; align-items:stretch; gap:4px; padding-bottom:9px; border-bottom:1px solid var(--rule); margin-bottom:8px}
+    .slider {flex:1; gap:8px}
+    .actions {gap:6px}
+    .action {flex:1; font-size:14px}
+    .panels {grid-template-columns:minmax(0,1fr)}
+    .panels .trajectory {grid-area:1 / 1 / 2 / 2; display:flex; flex-direction:column; gap:0}
+    .trajectory .row.heading {align-self:stretch}
+    .trajectory .sub {align-self:start}
+    .main-map {max-height:240px}
+    .read-current {padding:8px 12px}
+    .annotation {font-size:14px; min-height:0}
+    .dial svg {max-width:106px}
+    .cloud {max-height:210px}
+    .tip, .calc-title {font-size:13px}
+    .ledger {margin-top:9px}
+    .more {margin-top:9px}
+    .shortcut {font-size:13px; padding:4px 1px}
+    .modes .preset:last-child .choices {flex-basis:100%; order:2}
+  }
+  @media (max-width:480px) {
+    h1 {font-size:24px}
+    h2 {font-size:17px}
+    .choices {flex-basis:100%}
+    .preset:first-child .choice {flex:1}
+    .preset:first-child b {display:none}
+    .preset .choice span {font-size:13px; padding:9px 7px}
+    .term b {font-size:14px}
+    .ledger {padding:11px}
+    .term small {font-size:12px}
+    .action {padding:8px 3px; font-size:13px}
+    .term {padding:4px}
+    .term.delta, .term.result {padding:4px}
+    .calculation {gap:4px}
+    .footer {font-size:13px}
+    .footer .links {padding-bottom:4px}
+    #phase, #progress {font-size:13px}
+    #sigma {font-size:18px}
+  }
+  @media (max-width:380px) {
+    main {width:calc(100% - 18px)}
+    .panel {padding:10px}
+    .choices {gap:1px; padding:2px}
+    .choice span, .preset .choice span {padding:9px 4px; font-size:12px}
+    .shortcut {font-size:12px}
+    .term b {font-size:13px}
+    .term {padding:3px}
+    .term.result {padding:3px}
+    .coordinates .row {font-size:14px}
+    #phase, #progress {font-size:12px}
+    .slider {gap:5px}
+    .action {font-size:13px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="row">
+      <h1>从种子走到未来</h1>
+      <nav class="links" aria-label="配套讲义">
+        <a href="../生成/03-采样.md">第 10 课</a>
+        <a href="两支箭头.md">手算讲义</a>
+      </nav>
+    </div>
+    <p class="intro"><b class="pin">橙点</b>钉在原处。先猜<b class="moving">绿点</b>往哪走，再点「下一步」。每走一步，噪声系数 σ 就小一点。</p>
+  </header>
+  <noscript>请启用浏览器的 JavaScript，或打开手算讲义。</noscript>
+
+  <div class="modes" role="group" aria-label="选择一个起点和等长步数">
+    <div class="preset">
+      <b>先试</b>
+      <label class="choice"><input type="radio" name="mode" value="middle" checked><span>从橙点 (1, 0.5) 出发，每步降 0.1</span></label>
+    </div>
+    <span class="or">或</span>
+    <div class="preset">
+      <b>从噪声 (1, 1) 出发</b>
+      <div class="choices" role="group" aria-label="从噪声种子 (1, 1) 出发">
+        <label class="choice"><input type="radio" name="mode" value="1"><span>1 步</span></label>
+        <label class="choice"><input type="radio" name="mode" value="2"><span>2 步</span></label>
+        <label class="choice"><input type="radio" name="mode" value="4"><span>4 步</span></label>
+        <label class="choice"><input type="radio" name="mode" value="8"><span>8 步</span></label>
+        <label class="choice"><input type="radio" name="mode" value="30"><span>30 步</span></label>
+      </div>
+      <button id="quarter" type="button" class="shortcut">跳到 σ = 0.25<span> 看分歧</span></button>
+    </div>
+  </div>
+
+  <div class="transport" role="group" aria-label="按步移动样本">
+    <div class="slider">
+      <span id="phase">当前 σ = <b id="sigma"></b></span>
+      <input type="range" min="0" max="5" step="1" value="0" id="walk" aria-label="已完成的欧拉步数，向右降噪">
+      <span id="progress"></span>
+    </div>
+    <div class="actions">
+      <button id="reset" type="button" class="action">重置</button>
+      <button id="back" type="button" class="action">上一步</button>
+      <button id="next" type="button" class="action primary">下一步</button>
+      <button id="finish" type="button" class="action">到终点</button>
+    </div>
+  </div>
+
+  <div class="panels">
+    <section class="panel fixed" aria-labelledby="fixedHeading">
+      <div class="row heading">
+        <h2 id="fixedHeading"><i class="orange-dot"></i>固定观察点</h2>
+        <b class="pin">(1, 0.5)</b>
+      </div>
+      <p class="sub">像原实验一样，只换 σ，始终在橙点量。</p>
+      <div class="dial-row">
+        <div class="dial score">
+          <h3>得分 Score</h3>
+          <p class="directions">哪里更密</p>
+          <svg viewBox="0 0 116 116" aria-hidden="true" id="scoreDial"></svg>
+          <p id="scoreRead"></p>
+        </div>
+        <div class="dial moving">
+          <h3>降噪向量 −v</h3>
+          <p class="directions">降低 σ 往哪走</p>
+          <svg viewBox="0 0 116 116" aria-hidden="true" id="reverseDial"></svg>
+          <p id="reverseRead"></p>
+        </div>
+      </div>
+      <p class="small">箭头统一长度，括号中是横、纵分量。</p>
+      <div class="read-current"><span>绿点当前的 −v</span><b id="localReverse"></b></div>
+      <p id="directionNote" class="annotation"></p>
+    </section>
+
+    <section class="panel trajectory" aria-labelledby="pathHeading">
+      <div class="row heading">
+        <h2 id="pathHeading">跟着一个样本走</h2>
+        <span class="err">横向误差 <b id="error"></b></span>
+      </div>
+      <p class="sub" id="pathNote"></p>
+      <figure class="map-holder">
+        <svg id="pathMap" viewBox="0 0 350 280" class="main-map" role="img" aria-labelledby="mapTitle">
+          <title id="mapTitle">欧拉轨迹与精确轨迹</title>
+          <g id="axis"></g>
+          <path id="reference" class="ref"/>
+          <path id="trail" class="drawn"/>
+          <g id="stops"></g>
+          <path id="gap" fill="none" stroke="#817450" stroke-dasharray="3 3" stroke-width="2"/>
+          <g id="station" fill="none" stroke="#b44c1b" stroke-width="2.4">
+            <circle r="12"/><path d="M0 -17V-12 M0 12V17 M-17 0H-12 M12 0H17"/>
+          </g>
+          <path id="exactDot" d="M0 -9L9 0 0 9 -9 0Z" fill="#fffefa" stroke="#345eaa" stroke-width="2.6"/>
+          <circle id="walker" r="6.2" fill="#096b5b" stroke="#fffefa" stroke-width="1.5"/>
+        </svg>
+      </figure>
+      <div class="coordinates">
+        <div class="row moving"><span><i class="teal-dot"></i>欧拉位置</span><b id="eulerPoint"></b></div>
+        <div class="row exact"><span><i class="blue-dot"></i>精确位置</span><b id="exactPoint"></b></div>
+      </div>
+    </section>
+
+    <section class="panel batch" aria-labelledby="cloudHeading">
+      <div class="row heading">
+        <h2 id="cloudHeading">同一批起点</h2>
+        <span class="sample-count"><b>96</b> 个小点 + 示例点</span>
+      </div>
+      <p class="sub">大点标出同一个样本。小点各自查速度。</p>
+      <svg class="cloud" id="cloud" viewBox="0 0 330 225" role="img" aria-labelledby="cloudTitle">
+        <title id="cloudTitle">同一批起点的两种走法</title>
+        <g id="cloudGrid"></g>
+        <g id="referenceCloud" fill="none" stroke="#416ab6" stroke-width="1.25" opacity=".58"></g>
+        <g id="eulerCloud" fill="#0d7463" opacity=".74"></g>
+        <path class="particle" id="exactLarge" d="M0 -7.5L7.5 0 0 7.5 -7.5 0Z" stroke="#345eaa" stroke-width="2.2" fill="white"/>
+        <circle class="particle" id="greenLarge" r="5.7" stroke="white" stroke-width="1.3" fill="#096b5b"/>
+      </svg>
+      <div class="legend"><span class="moving"><i class="teal-dot"></i>欧拉法</span><span class="exact"><i class="blue-dot"></i>精确参照</span></div>
+      <p class="annotation" id="cloudNote"></p>
+    </section>
+  </div>
+
+  <section class="panel ledger" aria-labelledby="calcHeading">
+    <div class="calc-title">
+      <h2 id="calcHeading">用步前的速度算一步</h2>
+      <span id="sigmaPair"></span>
+    </div>
+    <div class="calculation">
+      <div class="term"><small>步前位置 x</small><b id="before"></b></div>
+      <span class="op" aria-hidden="true">+</span>
+      <div class="term delta"><small>带符号步长 Δσ</small><b id="delta"></b></div>
+      <span class="op" aria-hidden="true">×</span>
+      <div class="term"><small>步前的增噪速度 v</small><b id="velocity"></b></div>
+      <span class="op" aria-hidden="true">=</span>
+      <div class="term result"><small>欧拉步后位置</small><b id="after" class="moving"></b></div>
+    </div>
+    <p class="tip"><b>x<sub>next</sub> = x + Δσ × v</b>。这里 x 代表一对坐标，v 在步前的绿点处查。步长已经是负数。如果改用降噪向量 −v，就乘正的步幅。</p>
+  </section>
+
+  <div class="more">
+    <details class="panel" id="methods">
+      <summary>把这一步拆成左右、上下两笔账</summary>
+      <p>只在步前的系数 σ &gt; 0 时求速度。写 P = (x, y)，先算 A = (1 − σ)² + σ²。</p>
+      <div class="math">
+        <div>Score = (−x / A, −y / σ²)</div>
+        <div>v = ((2σ − 1)x / A, y / σ)</div>
+      </div>
+      <p id="preField"></p>
+      <div class="math mono"><div id="xCalc"></div><div id="yCalc"></div></div>
+      <p class="small">箭头读数保留两位小数，算式中最多显示六位。下一步计算会用上未显示的尾数。</p>
+      <p>精确参照从 σ = 1 的种子 (a, b) 出发，沿途位置是 (a√A, bσ)。<span id="seedNote"></span>到 σ = 0 直接取终点 (a, 0)。</p>
+    </details>
+    <details class="panel" id="compare">
+      <summary>同一个种子，分几步走比较准？</summary>
+      <p>这里统一从 σ = 1 的 (1, 1) 出发。精确终点是 (1, 0)。点步数，直接看对应的终点。</p>
+      <table>
+        <thead><tr><th>等长步数</th><th>欧拉终点</th><th>横向误差</th></tr></thead>
+        <tbody id="compareRows"></tbody>
+      </table>
+      <p>同一个速度场，走法不同，结果就可能不同。这里只测二维欧拉法的误差，不能据此估算视频质量。</p>
+    </details>
+  </div>
+  <footer class="row footer small">
+    <span>图中的 x、y 是样本的两个数。σ 单独显示在上方。速度由二维公式给出，无需运行网络。</span>
+    <span class="links"><a href="../../得分函数（Score%20Function）/Score与采样方向.html">原来的固定点实验</a><a href="两支箭头.py">核对 Python</a></span>
+  </footer>
+  <div class="hidden" id="live" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const put = (id, value) => { $(id).textContent = String(value); };
+const numbers = [1, 2, 4, 8, 30];
+const orange = [1, 0.5];
+const choices = Array.from(document.querySelectorAll('input[name="mode"]'));
+const saved = history.state?.pointWalk;
+const state = {mode:"middle", done:0};
+const A = sigma => (1-sigma)**2 + sigma**2;
+const reverse = v => [-v[0], -v[1]];
+
+// 在当前位置计算。走到 σ=0 就停，不在终点求二维场。
+function fields([x,y], sigma) {
+  if (!(sigma > 0)) return null;
+  const a = A(sigma);
+  return {score:[-x/a, -y/(sigma*sigma)], v:[(2*sigma-1)*x/a, y/sigma]};
+}
+
+function exact([a,b], sigma) {
+  return [a*Math.sqrt(A(sigma)), b*sigma];
+}
+
+function walk(seed, mode, isTracked = false) {
+  const middle = mode === "middle";
+  const n = middle ? 5 : Number(mode);
+  const denominator = middle ? 10 : n;
+  // 半路例子从精确解在 σ=0.5 的位置接上。教学点手填 1，消除 √2² 的浮点尾数。
+  let euler = middle && isTracked ? orange.slice() : exact(seed, n/denominator);
+  const rows = [];
+  for (let i=n; i>=0; i--) {
+    const s = i/denominator;
+    const truth = middle && isTracked && i===n ? orange.slice() : exact(seed,s);
+    const f = fields(euler,s);
+    const row = {s, point:euler, truth, v:f?.v ?? null};
+    rows.push(row);
+    if (i===0) break;
+    const delta = (i-1)/denominator - s;
+    euler = [euler[0]+delta*f.v[0], euler[1]+delta*f.v[1]];
+  }
+  return rows;
+}
+
+// 一次性抽出 96 对标准高斯坐标，之后切换步数和进度都沿用这些起点。
+function makeSeeds() {
+  let seed = 24681;
+  const uniform = () => {
+    seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
+    return (seed+0.5)/4294967296;
+  };
+  return Array.from({length:96}, () => {
+    const radius = Math.sqrt(-2*Math.log(uniform()));
+    const angle = 2*Math.PI*uniform();
+    return [radius*Math.cos(angle),radius*Math.sin(angle)];
+  });
+}
+const seeds = makeSeeds();
+const solutions = new Map();
+function solve(mode) {
+  if (!solutions.has(mode)) {
+    const seed = mode==="middle" ? [Math.SQRT2,1] : [1,1];
+    const rows = walk(seed,mode,true);
+    const cloud = seeds.map(point => walk(point, mode));
+    solutions.set(mode,{seed, rows, cloud, n:rows.length-1});
+  }
+  return solutions.get(mode);
+}
+
+function number(x, digits=6, fixed=false) {
+  if (Math.abs(x)<0.5*10**(-digits)) x=0;
+  const str = x.toFixed(digits);
+  return (fixed ? str : String(Number(str))).replace("-","−");
+}
+const pair = (p,digits=6,fixed=false) =>
+  "(" + number(p[0],digits,fixed) + ", " + number(p[1],digits,fixed) + ")";
+const sigmaText = s => Math.abs(100*s-Math.round(100*s)) < 1e-8 ? number(s,2,true) : number(s,4);
+const shift = (id,[x,y]) => $(id).setAttribute("transform","translate("+x+" "+y+")");
+const mark = (parent, tag, attrs, caption) => {
+  const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  if (caption!==undefined) el.textContent = caption;
+  parent.appendChild(el);
+  return el;
+};
+
+function drawDial(id, vector) {
+  const dial = $(id);
+  dial.replaceChildren();
+  mark(dial,"circle",{cx:58,cy:58,r:51,fill:"#f7f8f5",stroke:"#d8e1db"});
+  mark(dial,"path",{d:"M10 58H106 M58 10V106",stroke:"#b5c6bf",fill:"none"});
+  mark(dial,"text",{x:99,y:52},"x");
+  mark(dial,"text",{x:64,y:20},"y");
+  if (vector) {
+    const [x,y] = vector;
+    const angle = Math.atan2(-y,x)*180/Math.PI;
+    mark(dial,"path",{d:"M58 58H99 M90 51L99 58 90 65",class:"vector",transform:"rotate("+angle+" 58 58)"});
+  }
+  mark(dial,"circle",{cx:58,cy:58,r:5.5,class:"center"});
+}
+
+function drawFixed(now) {
+  const f = fields(orange,now.s);
+  const r = f ? reverse(f.v) : null;
+  drawDial("scoreDial",f?.score);
+  drawDial("reverseDial",r);
+  put("scoreRead",f ? pair(f.score,2,true) : "无二维得分");
+  put("reverseRead",r ? pair(r,2,true) : "已到终点");
+  put("localReverse",now.v ? pair(reverse(now.v),2,true) : "停止更新");
+  let note;
+  if (!f) note = "点云落在横轴。这里的二维公式要除以 σ 或 σ²，到了 0 就停，不再求箭头。";
+  else if (now.s===1) note = "纯噪声端，两支箭头恰好一样。到了 σ = 0.5，横向分量还一样吗？";
+  else if (now.s>.5) note = "两支箭头都朝左下，但斜率不同。绿色样本要用它自己所在位置的速度。";
+  else if (now.s===.5) note = "往左下会更密。此刻点云横向宽度的变化率为 0，降噪箭头只向下。";
+  else if (state.mode==="middle" && state.done===1) note = "降噪向量的纵分量在橙点是 −1.25，在绿点是 −1。下一步要用绿点的值。";
+  else note = "橙点往左更密，降噪却要往右走。右半边的样本向外展开，点云才能变宽。";
+  put("directionNote",note);
+}
+
+function plotGeometry(mode) {
+  const mid = mode==="middle";
+  const left = mid ? .9 : 0;
+  const unit = mid ? 430 : 215;
+  const spacing = mid ? .1 : .2;
+  const map = ([x,y]) => [56 + (x-left)*unit,242-y*unit];
+  return {left, spacing, map};
+}
+
+function drawGrid(mode) {
+  const {left,spacing,map} = plotGeometry(mode);
+  const grid = $("axis");
+  grid.replaceChildren();
+  for (let n=0; n<=6; n++) {
+    const value = left+n*spacing;
+    const [x] = map([value,0]);
+    mark(grid,"path",{d:"M"+x+" 27V242",class:"grid"});
+    mark(grid,"text",{x,y:264,"text-anchor":"middle"},number(value,1));
+  }
+  for (let n=0; n<=5; n++) {
+    const value = spacing*n;
+    const [,y] = map([left,value]);
+    mark(grid,"path",{d:"M56 "+y+"H314",class:"grid"});
+    mark(grid,"text",{x:45,y:y+5,"text-anchor":"end"},number(value,1));
+  }
+  mark(grid,"path",{d:"M56 20V242H322",class:"axis"});
+  mark(grid,"text",{x:334,y:246,"text-anchor":"middle"},"x");
+  mark(grid,"text",{x:56,y:13,"text-anchor":"middle"},"y");
+  shift("station",map(orange));
+}
+
+function drawTrack(model,now) {
+  const {map} = plotGeometry(state.mode);
+  const pos = map(now.point);
+  const actual = map(now.truth);
+  const path = points => points.map((p,i)=>(i ? "L" : "M") + map(p).join(" ")).join("");
+  const exactCurve = Array.from({length:121},(_,i)=>exact(model.seed,model.rows[0].s*(1-i/120)));
+  $("reference").setAttribute("d",path(exactCurve));
+  const seen = model.rows.slice(0,state.done+1);
+  $("trail").setAttribute("d",path(seen.map(row=>row.point)));
+  $("stops").replaceChildren();
+  seen.slice(0,-1).forEach(row=>{
+    const [cx,cy] = map(row.point);
+    mark($("stops"),"circle",{cx,cy,r:model.n>8?2.6:4.2,stroke:"#096b5b","stroke-width":1.8,fill:"#fffefa"});
+  });
+  $("gap").setAttribute("d","M"+pos.join(" ")+"L"+actual.join(" "));
+  shift("exactDot",actual);
+  shift("walker",pos);
+
+  const err = Math.abs(now.point[0]-now.truth[0]);
+  put("mapTitle","横轴 x、纵轴 y。σ 为 "+sigmaText(now.s)+"。欧拉点 "+pair(now.point)+"，精确参照 "+pair(now.truth)+"。");
+  put("eulerPoint",pair(now.point));
+  put("exactPoint",pair(now.truth));
+  put("error",number(err));
+  if (state.done===0) {
+    put("pathNote",state.mode==="middle" ? "绿点和橙点暂时重合。蓝色虚线是精确轨迹。" :
+      "从 (1, 1) 出发。蓝色虚线是精确轨迹。");
+  } else if (state.mode==="middle" && state.done===1) {
+    put("pathNote","起点的箭头只向下，蓝色曲线已经往右弯了。");
+  } else if (state.mode==="middle" && state.done===2) {
+    put("pathNote","在新位置重查速度，绿点也开始往右走了。");
+  } else if (state.done===model.n) {
+    put("pathNote",state.mode==="middle" ?
+      "从半路走到了终点。选「1 步」从纯噪声再试。" :
+      "切换步数可直接比较终点。按「重置」回起点。");
+  } else {
+    put("pathNote","实线连接走过的绿点。蓝色虚线是精确轨迹。");
+  }
+}
+
+const bluePoints = [], greenPoints = [];
+const mapCloud = ([x,y]) => [165+37*x,112-37*y];
+function prepareCloud() {
+  const grid = $("cloudGrid");
+  for (let i=-3;i<=3;i++){
+    const [x,y] = mapCloud([i,i]);
+    mark(grid,"path",{d:"M"+x+" 14V211",class:i?"grid":"axis"});
+    if (Math.abs(i)<3) mark(grid,"path",{d:"M21 "+y+"H309",class:i?"grid":"axis"});
+    if (i%2===0) mark(grid,"text",{x,y:224,"text-anchor":"middle"},number(i));
+  }
+  mark(grid,"text",{x:318,y:116},"x");
+  mark(grid,"text",{x:170,y:17},"y");
+  for(let i=0;i<seeds.length;i++) {
+    bluePoints.push(mark($("referenceCloud"),"circle",{r:3.6,class:"particle"}));
+    greenPoints.push(mark($("eulerCloud"),"circle",{r:2.35,class:"particle"}));
+  }
+}
+function placeParticle(el,point) {
+  const [x,y] = mapCloud(point);
+  el.style.transform="translate("+x+"px,"+y+"px)";
+}
+function drawCloud(model,now) {
+  model.cloud.forEach((steps,i)=>{
+    const row=steps[state.done];
+    placeParticle(bluePoints[i],row.truth);
+    placeParticle(greenPoints[i],row.point);
+  });
+  placeParticle($("exactLarge"),now.truth);
+  placeParticle($("greenLarge"),now.point);
+  let note;
+  if (state.done===0) note= state.mode==="middle" ?
+    "先让这批种子沿精确曲线走到 σ = 0.5，再从这里开始比较。" :
+    "绿点和蓝圈从同一批种子出发。换步数时仍用这批种子。";
+  else if (model.n===1) note="只走一大步，所有绿点都挤在原点。蓝圈仍沿横轴散开。";
+  else if (now.s===0) {
+    const ratio=now.point[0]/now.truth[0];
+    note="都落到了横轴。绿点的横向跨度约为蓝圈的 "+number(100*ratio,1)+"%。换步数看终点。";
+  } else if (now.s>=.5) note="从 σ = 1 走向 0.5 时，蓝圈围成的点云横向收窄、纵向变扁。";
+  else note="σ 低于 0.5 后，蓝圈左右展开，上下继续变扁。绿点受步长影响，可能跟不上。";
+  put("cloudNote",note);
+  put("cloudTitle","同一批 96 个起点和一个示例点。"+note);
+}
+
+function drawAccount(model) {
+  const k = Math.max(1,state.done);
+  const a = model.rows[k-1], b = model.rows[k];
+  const d = b.s-a.s;
+  const delta = model.n===30 ? "−1/30" : number(d);
+  const level = s => model.n===30 ? Math.round(30*s)+"/30" : sigmaText(s);
+  put("calcHeading", state.done===0 ? "预演第 1 步" : "回看刚走的第 "+k+" 步");
+  put("sigmaPair","步前 σ = "+level(a.s)+"　→　步后 σ = "+level(b.s));
+  put("before",pair(a.point));
+  put("delta","("+delta+")");
+  put("velocity",pair(a.v));
+  put("after",pair(b.point));
+  put("preField","在步前位置 "+pair(a.point)+" 代入 σ = "+number(a.s)+"，得 A = "+
+    number(A(a.s))+"，所以 v = "+pair(a.v)+"。");
+  [0,1].forEach(i=>put(i===0?"xCalc":"yCalc",(i===0?"横坐标  ":"纵坐标  ")+
+    number(a.point[i])+" + ("+delta+") × ("+number(a.v[i])+") ≈ "+number(b.point[i])));
+  put("seedNote",state.mode==="middle" ?
+    "橙点这一题从半路接上，原种子是 (√2, 1)。在 σ = 0.5 时，√2 × √0.5 刚好是 1。" :
+    "这一次的种子是 (1, 1)。");
+}
+function buildTable() {
+  for (const n of numbers) {
+    const mode = String(n), row=solve(mode).rows[n];
+    const tr = document.createElement("tr");
+    tr.dataset.mode = mode;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = mode+" 步";
+    button.setAttribute("aria-label","看 "+mode+" 步欧拉法的终点");
+    button.addEventListener("click",()=>{
+      choose(mode,n);
+      window.scrollTo(0,0);
+      $("walk").focus({preventScroll:true});
+    });
+    tr.insertCell().appendChild(button);
+    tr.insertCell().textContent=pair(row.point);
+    tr.insertCell().textContent=number(Math.abs(row.point[0]-row.truth[0]));
+    $("compareRows").appendChild(tr);
+  }
+}
+function go(index) {
+  const model=solve(state.mode);
+  const k=Math.min(model.n,Math.max(0,index));
+  state.done=k;
+  const now=model.rows[k];
+  $("walk").max=model.n;
+  $("walk").value=k;
+  const progress="已走 "+k+" / "+model.n+" 步";
+  $("walk").setAttribute("aria-valuetext",progress+"，噪声系数 "+sigmaText(now.s));
+  put("progress",progress);
+  put("sigma",sigmaText(now.s));
+  $("back").disabled=$("reset").disabled=k===0;
+  $("next").disabled=$("finish").disabled=k===model.n;
+  drawFixed(now);
+  drawTrack(model,now);
+  drawCloud(model,now);
+  drawAccount(model);
+  put("live",progress+"。噪声系数 "+sigmaText(now.s)+"。欧拉位置 "+pair(now.point)+
+    "，精确位置 "+pair(now.truth)+"。固定点的得分 "+$("scoreRead").textContent+
+    "。固定点的降噪向量 "+$("reverseRead").textContent+"。绿点的降噪向量 "+$("localReverse").textContent+"。");
+}
+function choose(mode,done) {
+  if(!choices.some(input=>input.value===mode)) return;
+  state.mode=mode;
+  choices.forEach(input=>input.checked=input.value===mode);
+  Array.from($("compareRows").rows).forEach(tr=>tr.classList.toggle("active",tr.dataset.mode===mode));
+  drawGrid(mode);
+  go(done);
+}
+choices.forEach(input=>input.addEventListener("change",()=>{
+  // 只有从同一颗种子出发，才把两次终点直接放在一起比较。
+  const stayAtEnd=state.mode!=="middle" && input.value!=="middle" && state.done===solve(state.mode).n;
+  choose(input.value,stayAtEnd?solve(input.value).n:0);
+}));
+$("back").addEventListener("click",()=>go(state.done-1));
+$("next").addEventListener("click",()=>go(state.done+1));
+$("reset").addEventListener("click",()=>go(0));
+$("finish").addEventListener("click",()=>go(solve(state.mode).n));
+$("quarter").addEventListener("click",()=>choose("4",3));
+$("walk").addEventListener("input",event=>go(Number(event.currentTarget.value)));
+window.addEventListener("pagehide",()=> history.replaceState({pointWalk:state},""));
+prepareCloud();
+buildTable();
+if(saved && choices.some(input=>input.value===saved.mode) && Number.isInteger(saved.done)) choose(saved.mode,saved.done);
+else choose("middle",0);
+</script>
+</body>
+</html>

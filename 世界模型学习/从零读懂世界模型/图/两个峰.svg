@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="758" viewBox="0 0 1040 758" role="img" aria-labelledby="title desc" font-family="Segoe UI, Microsoft YaHei, Noto Sans SC, PingFang SC, Source Han Sans SC, sans-serif">
+  <title id="title">平均位移相似，落点分布却不同</title>
+  <desc id="desc">玩具实验单次运行。两个直方图的横轴都是位移，范围从负 6 到正 6 厘米，箱宽 0.25 厘米，纵轴是每箱占本组的百分比。检查记录在负 1.5 和正 1.5 厘米附近各有一峰，8000 条中 187 条离原点不到 0.5 厘米，约占 2.3%。遮掉动作后用共用直线生成的结果主要集中在中间，4000 条中有 992 条落在相同范围内，占 24.8%。</desc>
+  <metadata>学会推演.py 的单次运行。Python 3.12.4。训练记录种子 71，检查记录种子 83，采样起点种子 97，遮掉动作的 64 步拟合种子 113。每箱含左端点，不含右端点。样本无恰落在 ±0.5 厘米的值。</metadata>
+  <rect width="1040" height="758" fill="#FFFDF9"/>
+  <text x="35" y="48" text-anchor="start" fill="#153B44" font-weight="700" font-size="32">平均位移都接近零，落点也相似吗？</text>
+  <text x="1004" y="45" text-anchor="end" fill="#46626B" font-weight="600" font-size="21">玩具实验 · 单次运行</text>
+  <text x="36" y="88" text-anchor="start" fill="#46626B" font-weight="400" font-size="21">每箱宽 0.25 厘米。柱高是该箱占本组的比例。</text>
+  <rect x="615" y="71" width="18" height="18" rx="2" fill="#C75D24"/>
+  <text x="644" y="88" text-anchor="start" fill="#A34318" font-weight="600" font-size="21">中央四箱表示 |x| &lt; 0.5 厘米</text>
+  <path d="M35 111H1005" stroke="#CDDCD8" stroke-width="2"/>
+  <g id="independent-checks">
+    <text x="35" y="155" text-anchor="start" fill="#153B44" font-weight="700" font-size="25">独立检查记录</text>
+    <text x="210" y="155" text-anchor="start" fill="#46626B" font-weight="400" font-size="20">左推和右推各 4000 条</text>
+    <text x="655" y="155" text-anchor="start" fill="#A34318" font-weight="600" font-size="20">中央四箱</text>
+    <text x="755" y="155" text-anchor="start" fill="#A34318" font-weight="600" font-size="21">187 / 8000</text>
+    <text x="869" y="155" text-anchor="middle" fill="#A34318" font-weight="600" font-size="21">≈</text>
+    <text x="988" y="155" text-anchor="end" fill="#A34318" font-weight="750" font-size="31">2.3%</text>
+    <rect x="512" y="180" width="72" height="190" fill="#FDEAD6"/>
+    <path d="M116 370H980" stroke="#708A87" stroke-width="2"/>
+    <text x="99" y="377" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">0%</text>
+    <path d="M116 332H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="339" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">2%</text>
+    <path d="M116 294H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="301" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">4%</text>
+    <path d="M116 256H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="263" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">6%</text>
+    <path d="M116 218H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="225" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">8%</text>
+    <path d="M116 180H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="187" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">10%</text>
+    <path d="M512 180V370 M584 180V370" stroke="#D88350" stroke-width="1.7" stroke-dasharray="5 5"/>
+    <text x="33" y="240" text-anchor="middle" fill="#375B5F" font-weight="600" font-size="20">每</text>
+    <text x="33" y="268" text-anchor="middle" fill="#375B5F" font-weight="600" font-size="20">箱</text>
+    <text x="33" y="296" text-anchor="middle" fill="#375B5F" font-weight="600" font-size="20">占</text>
+    <text x="33" y="324" text-anchor="middle" fill="#375B5F" font-weight="600" font-size="20">比</text>
+    <path d="M116 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="116" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−6</text>
+    <path d="M188 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="188" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−5</text>
+    <path d="M260 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="260" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−4</text>
+    <path d="M332 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="332" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−3</text>
+    <path d="M404 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="404" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−2</text>
+    <path d="M476 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="476" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−1</text>
+    <path d="M548 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="548" y="400" text-anchor="middle" fill="#A34318" font-weight="700" font-size="20">0</text>
+    <path d="M620 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="620" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">1</text>
+    <path d="M692 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="692" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">2</text>
+    <path d="M764 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="764" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">3</text>
+    <path d="M836 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="836" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">4</text>
+    <path d="M908 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="908" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">5</text>
+    <path d="M980 370v6" stroke="#708A87" stroke-width="2"/>
+    <text x="980" y="400" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">6</text>
+    <g id="check-bins">
+      <rect x="116.5" y="370" width="17" height="0" fill="#167A6C"><title>[-6, -5.75) 厘米，0 条，占 0%</title></rect>
+      <rect x="134.5" y="370" width="17" height="0" fill="#167A6C"><title>[-5.75, -5.5) 厘米，0 条，占 0%</title></rect>
+      <rect x="152.5" y="370" width="17" height="0" fill="#167A6C"><title>[-5.5, -5.25) 厘米，0 条，占 0%</title></rect>
+      <rect x="170.5" y="370" width="17" height="0" fill="#167A6C"><title>[-5.25, -5) 厘米，0 条，占 0%</title></rect>
+      <rect x="188.5" y="370" width="17" height="0" fill="#167A6C"><title>[-5, -4.75) 厘米，0 条，占 0%</title></rect>
+      <rect x="206.5" y="370" width="17" height="0" fill="#167A6C"><title>[-4.75, -4.5) 厘米，0 条，占 0%</title></rect>
+      <rect x="224.5" y="370" width="17" height="0" fill="#167A6C"><title>[-4.5, -4.25) 厘米，0 条，占 0%</title></rect>
+      <rect x="242.5" y="370" width="17" height="0" fill="#167A6C"><title>[-4.25, -4) 厘米，0 条，占 0%</title></rect>
+      <rect x="260.5" y="370" width="17" height="0" fill="#167A6C"><title>[-4, -3.75) 厘米，0 条，占 0%</title></rect>
+      <rect x="278.5" y="370" width="17" height="0" fill="#167A6C"><title>[-3.75, -3.5) 厘米，0 条，占 0%</title></rect>
+      <rect x="296.5" y="369.7625" width="17" height="0.2375" fill="#167A6C"><title>[-3.5, -3.25) 厘米，1 条，占 0.0125%</title></rect>
+      <rect x="314.5" y="368.8125" width="17" height="1.1875" fill="#167A6C"><title>[-3.25, -3) 厘米，5 条，占 0.0625%</title></rect>
+      <rect x="332.5" y="366.4375" width="17" height="3.5625" fill="#167A6C"><title>[-3, -2.75) 厘米，15 条，占 0.1875%</title></rect>
+      <rect x="350.5" y="356.4625" width="17" height="13.5375" fill="#167A6C"><title>[-2.75, -2.5) 厘米，57 条，占 0.7125%</title></rect>
+      <rect x="368.5" y="326.775" width="17" height="43.225" fill="#167A6C"><title>[-2.5, -2.25) 厘米，182 条，占 2.275%</title></rect>
+      <rect x="386.5" y="285.925" width="17" height="84.075" fill="#167A6C"><title>[-2.25, -2) 厘米，354 条，占 4.425%</title></rect>
+      <rect x="404.5" y="224.65" width="17" height="145.35" fill="#167A6C"><title>[-2, -1.75) 厘米，612 条，占 7.65%</title></rect>
+      <rect x="422.5" y="183.325" width="17" height="186.675" fill="#167A6C"><title>[-1.75, -1.5) 厘米，786 条，占 9.825%</title></rect>
+      <rect x="440.5" y="192.35" width="17" height="177.65" fill="#167A6C"><title>[-1.5, -1.25) 厘米，748 条，占 9.35%</title></rect>
+      <rect x="458.5" y="237.2375" width="17" height="132.7625" fill="#167A6C"><title>[-1.25, -1) 厘米，559 条，占 6.9875%</title></rect>
+      <rect x="476.5" y="271.4375" width="17" height="98.5625" fill="#167A6C"><title>[-1, -0.75) 厘米，415 条，占 5.1875%</title></rect>
+      <rect x="494.5" y="328.2" width="17" height="41.8" fill="#167A6C"><title>[-0.75, -0.5) 厘米，176 条，占 2.2%</title></rect>
+      <rect x="512.5" y="355.275" width="17" height="14.725" fill="#C75D24"><title>[-0.5, -0.25) 厘米，62 条，占 0.775%</title></rect>
+      <rect x="530.5" y="363.35" width="17" height="6.65" fill="#C75D24"><title>[-0.25, 0) 厘米，28 条，占 0.35%</title></rect>
+      <rect x="548.5" y="365.725" width="17" height="4.275" fill="#C75D24"><title>[0, 0.25) 厘米，18 条，占 0.225%</title></rect>
+      <rect x="566.5" y="351.2375" width="17" height="18.7625" fill="#C75D24"><title>[0.25, 0.5) 厘米，79 条，占 0.9875%</title></rect>
+      <rect x="584.5" y="329.15" width="17" height="40.85" fill="#167A6C"><title>[0.5, 0.75) 厘米，172 条，占 2.15%</title></rect>
+      <rect x="602.5" y="281.65" width="17" height="88.35" fill="#167A6C"><title>[0.75, 1) 厘米，372 条，占 4.65%</title></rect>
+      <rect x="620.5" y="228.45" width="17" height="141.55" fill="#167A6C"><title>[1, 1.25) 厘米，596 条，占 7.45%</title></rect>
+      <rect x="638.5" y="185.7" width="17" height="184.3" fill="#167A6C"><title>[1.25, 1.5) 厘米，776 条，占 9.7%</title></rect>
+      <rect x="656.5" y="189.7375" width="17" height="180.2625" fill="#167A6C"><title>[1.5, 1.75) 厘米，759 条，占 9.4875%</title></rect>
+      <rect x="674.5" y="230.5875" width="17" height="139.4125" fill="#167A6C"><title>[1.75, 2) 厘米，587 条，占 7.3375%</title></rect>
+      <rect x="692.5" y="282.6" width="17" height="87.4" fill="#167A6C"><title>[2, 2.25) 厘米，368 条，占 4.6%</title></rect>
+      <rect x="710.5" y="326.5375" width="17" height="43.4625" fill="#167A6C"><title>[2.25, 2.5) 厘米，183 条，占 2.2875%</title></rect>
+      <rect x="728.5" y="354.8" width="17" height="15.2" fill="#167A6C"><title>[2.5, 2.75) 厘米，64 条，占 0.8%</title></rect>
+      <rect x="746.5" y="364.5375" width="17" height="5.4625" fill="#167A6C"><title>[2.75, 3) 厘米，23 条，占 0.2875%</title></rect>
+      <rect x="764.5" y="369.2875" width="17" height="0.7125" fill="#167A6C"><title>[3, 3.25) 厘米，3 条，占 0.0375%</title></rect>
+      <rect x="782.5" y="370" width="17" height="0" fill="#167A6C"><title>[3.25, 3.5) 厘米，0 条，占 0%</title></rect>
+      <rect x="800.5" y="370" width="17" height="0" fill="#167A6C"><title>[3.5, 3.75) 厘米，0 条，占 0%</title></rect>
+      <rect x="818.5" y="370" width="17" height="0" fill="#167A6C"><title>[3.75, 4) 厘米，0 条，占 0%</title></rect>
+      <rect x="836.5" y="370" width="17" height="0" fill="#167A6C"><title>[4, 4.25) 厘米，0 条，占 0%</title></rect>
+      <rect x="854.5" y="370" width="17" height="0" fill="#167A6C"><title>[4.25, 4.5) 厘米，0 条，占 0%</title></rect>
+      <rect x="872.5" y="370" width="17" height="0" fill="#167A6C"><title>[4.5, 4.75) 厘米，0 条，占 0%</title></rect>
+      <rect x="890.5" y="370" width="17" height="0" fill="#167A6C"><title>[4.75, 5) 厘米，0 条，占 0%</title></rect>
+      <rect x="908.5" y="370" width="17" height="0" fill="#167A6C"><title>[5, 5.25) 厘米，0 条，占 0%</title></rect>
+      <rect x="926.5" y="370" width="17" height="0" fill="#167A6C"><title>[5.25, 5.5) 厘米，0 条，占 0%</title></rect>
+      <rect x="944.5" y="370" width="17" height="0" fill="#167A6C"><title>[5.5, 5.75) 厘米，0 条，占 0%</title></rect>
+      <rect x="962.5" y="370" width="17" height="0" fill="#167A6C"><title>[5.75, 6) 厘米，0 条，占 0%</title></rect>
+    </g>
+  </g>
+  <g id="generated">
+    <text x="35" y="455" text-anchor="start" fill="#153B44" font-weight="700" font-size="25">遮掉动作后生成</text>
+    <text x="234" y="455" text-anchor="start" fill="#46626B" font-weight="400" font-size="20">每个噪声水平拟合一条直线 · 64 步</text>
+    <text x="655" y="455" text-anchor="start" fill="#A34318" font-weight="600" font-size="20">中央四箱</text>
+    <text x="755" y="455" text-anchor="start" fill="#A34318" font-weight="600" font-size="21">992 / 4000</text>
+    <text x="869" y="455" text-anchor="middle" fill="#A34318" font-weight="600" font-size="21">=</text>
+    <text x="988" y="455" text-anchor="end" fill="#A34318" font-weight="750" font-size="31">24.8%</text>
+    <rect x="512" y="480" width="72" height="190" fill="#FDEAD6"/>
+    <path d="M116 670H980" stroke="#708A87" stroke-width="2"/>
+    <text x="99" y="677" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">0%</text>
+    <path d="M116 632H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="639" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">2%</text>
+    <path d="M116 594H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="601" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">4%</text>
+    <path d="M116 556H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="563" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">6%</text>
+    <path d="M116 518H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="525" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">8%</text>
+    <path d="M116 480H980" stroke="#DCE4DF" stroke-width="1.5"/>
+    <text x="99" y="487" text-anchor="end" fill="#46626B" font-weight="500" font-size="20">10%</text>
+    <path d="M512 480V670 M584 480V670" stroke="#D88350" stroke-width="1.7" stroke-dasharray="5 5"/>
+    <text x="33" y="540" text-anchor="middle" fill="#375B5F" font-weight="600" font-size="20">每</text>
+    <text x="33" y="568" text-anchor="middle" fill="#375B5F" font-weight="600" font-size="20">箱</text>
+    <text x="33" y="596" text-anchor="middle" fill="#375B5F" font-weight="600" font-size="20">占</text>
+    <text x="33" y="624" text-anchor="middle" fill="#375B5F" font-weight="600" font-size="20">比</text>
+    <path d="M116 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="116" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−6</text>
+    <path d="M188 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="188" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−5</text>
+    <path d="M260 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="260" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−4</text>
+    <path d="M332 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="332" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−3</text>
+    <path d="M404 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="404" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−2</text>
+    <path d="M476 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="476" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">−1</text>
+    <path d="M548 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="548" y="700" text-anchor="middle" fill="#A34318" font-weight="700" font-size="20">0</text>
+    <path d="M620 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="620" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">1</text>
+    <path d="M692 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="692" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">2</text>
+    <path d="M764 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="764" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">3</text>
+    <path d="M836 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="836" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">4</text>
+    <path d="M908 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="908" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">5</text>
+    <path d="M980 670v6" stroke="#708A87" stroke-width="2"/>
+    <text x="980" y="700" text-anchor="middle" fill="#46626B" font-weight="500" font-size="20">6</text>
+    <g id="generated-bins">
+      <rect x="116.5" y="670" width="17" height="0" fill="#167A6C"><title>[-6, -5.75) 厘米，0 条，占 0%</title></rect>
+      <rect x="134.5" y="669.525" width="17" height="0.475" fill="#167A6C"><title>[-5.75, -5.5) 厘米，1 条，占 0.025%</title></rect>
+      <rect x="152.5" y="669.525" width="17" height="0.475" fill="#167A6C"><title>[-5.5, -5.25) 厘米，1 条，占 0.025%</title></rect>
+      <rect x="170.5" y="669.525" width="17" height="0.475" fill="#167A6C"><title>[-5.25, -5) 厘米，1 条，占 0.025%</title></rect>
+      <rect x="188.5" y="669.05" width="17" height="0.95" fill="#167A6C"><title>[-5, -4.75) 厘米，2 条，占 0.05%</title></rect>
+      <rect x="206.5" y="669.525" width="17" height="0.475" fill="#167A6C"><title>[-4.75, -4.5) 厘米，1 条，占 0.025%</title></rect>
+      <rect x="224.5" y="667.625" width="17" height="2.375" fill="#167A6C"><title>[-4.5, -4.25) 厘米，5 条，占 0.125%</title></rect>
+      <rect x="242.5" y="668.1" width="17" height="1.9" fill="#167A6C"><title>[-4.25, -4) 厘米，4 条，占 0.1%</title></rect>
+      <rect x="260.5" y="664.775" width="17" height="5.225" fill="#167A6C"><title>[-4, -3.75) 厘米，11 条，占 0.275%</title></rect>
+      <rect x="278.5" y="662.875" width="17" height="7.125" fill="#167A6C"><title>[-3.75, -3.5) 厘米，15 条，占 0.375%</title></rect>
+      <rect x="296.5" y="657.175" width="17" height="12.825" fill="#167A6C"><title>[-3.5, -3.25) 厘米，27 条，占 0.675%</title></rect>
+      <rect x="314.5" y="655.275" width="17" height="14.725" fill="#167A6C"><title>[-3.25, -3) 厘米，31 条，占 0.775%</title></rect>
+      <rect x="332.5" y="642.45" width="17" height="27.55" fill="#167A6C"><title>[-3, -2.75) 厘米，58 条，占 1.45%</title></rect>
+      <rect x="350.5" y="636.75" width="17" height="33.25" fill="#167A6C"><title>[-2.75, -2.5) 厘米，70 条，占 1.75%</title></rect>
+      <rect x="368.5" y="637.225" width="17" height="32.775" fill="#167A6C"><title>[-2.5, -2.25) 厘米，69 条，占 1.725%</title></rect>
+      <rect x="386.5" y="616.325" width="17" height="53.675" fill="#167A6C"><title>[-2.25, -2) 厘米，113 条，占 2.825%</title></rect>
+      <rect x="404.5" y="609.2" width="17" height="60.8" fill="#167A6C"><title>[-2, -1.75) 厘米，128 条，占 3.2%</title></rect>
+      <rect x="422.5" y="597.325" width="17" height="72.675" fill="#167A6C"><title>[-1.75, -1.5) 厘米，153 条，占 3.825%</title></rect>
+      <rect x="440.5" y="590.2" width="17" height="79.8" fill="#167A6C"><title>[-1.5, -1.25) 厘米，168 条，占 4.2%</title></rect>
+      <rect x="458.5" y="570.725" width="17" height="99.275" fill="#167A6C"><title>[-1.25, -1) 厘米，209 条，占 5.225%</title></rect>
+      <rect x="476.5" y="558.375" width="17" height="111.625" fill="#167A6C"><title>[-1, -0.75) 厘米，235 条，占 5.875%</title></rect>
+      <rect x="494.5" y="549.825" width="17" height="120.175" fill="#167A6C"><title>[-0.75, -0.5) 厘米，253 条，占 6.325%</title></rect>
+      <rect x="512.5" y="554.575" width="17" height="115.425" fill="#C75D24"><title>[-0.5, -0.25) 厘米，243 条，占 6.075%</title></rect>
+      <rect x="530.5" y="541.275" width="17" height="128.725" fill="#C75D24"><title>[-0.25, 0) 厘米，271 条，占 6.775%</title></rect>
+      <rect x="548.5" y="562.65" width="17" height="107.35" fill="#C75D24"><title>[0, 0.25) 厘米，226 条，占 5.65%</title></rect>
+      <rect x="566.5" y="550.3" width="17" height="119.7" fill="#C75D24"><title>[0.25, 0.5) 厘米，252 条，占 6.3%</title></rect>
+      <rect x="584.5" y="557.9" width="17" height="112.1" fill="#167A6C"><title>[0.5, 0.75) 厘米，236 条，占 5.9%</title></rect>
+      <rect x="602.5" y="564.55" width="17" height="105.45" fill="#167A6C"><title>[0.75, 1) 厘米，222 条，占 5.55%</title></rect>
+      <rect x="620.5" y="583.075" width="17" height="86.925" fill="#167A6C"><title>[1, 1.25) 厘米，183 条，占 4.575%</title></rect>
+      <rect x="638.5" y="591.625" width="17" height="78.375" fill="#167A6C"><title>[1.25, 1.5) 厘米，165 条，占 4.125%</title></rect>
+      <rect x="656.5" y="604.45" width="17" height="65.55" fill="#167A6C"><title>[1.5, 1.75) 厘米，138 条，占 3.45%</title></rect>
+      <rect x="674.5" y="605.4" width="17" height="64.6" fill="#167A6C"><title>[1.75, 2) 厘米，136 条，占 3.4%</title></rect>
+      <rect x="692.5" y="622.975" width="17" height="47.025" fill="#167A6C"><title>[2, 2.25) 厘米，99 条，占 2.475%</title></rect>
+      <rect x="710.5" y="635.8" width="17" height="34.2" fill="#167A6C"><title>[2.25, 2.5) 厘米，72 条，占 1.8%</title></rect>
+      <rect x="728.5" y="637.225" width="17" height="32.775" fill="#167A6C"><title>[2.5, 2.75) 厘米，69 条，占 1.725%</title></rect>
+      <rect x="746.5" y="651.475" width="17" height="18.525" fill="#167A6C"><title>[2.75, 3) 厘米，39 条，占 0.975%</title></rect>
+      <rect x="764.5" y="657.65" width="17" height="12.35" fill="#167A6C"><title>[3, 3.25) 厘米，26 条，占 0.65%</title></rect>
+      <rect x="782.5" y="656.7" width="17" height="13.3" fill="#167A6C"><title>[3.25, 3.5) 厘米，28 条，占 0.7%</title></rect>
+      <rect x="800.5" y="662.875" width="17" height="7.125" fill="#167A6C"><title>[3.5, 3.75) 厘米，15 条，占 0.375%</title></rect>
+      <rect x="818.5" y="664.3" width="17" height="5.7" fill="#167A6C"><title>[3.75, 4) 厘米，12 条，占 0.3%</title></rect>
+      <rect x="836.5" y="668.1" width="17" height="1.9" fill="#167A6C"><title>[4, 4.25) 厘米，4 条，占 0.1%</title></rect>
+      <rect x="854.5" y="668.575" width="17" height="1.425" fill="#167A6C"><title>[4.25, 4.5) 厘米，3 条，占 0.075%</title></rect>
+      <rect x="872.5" y="668.575" width="17" height="1.425" fill="#167A6C"><title>[4.5, 4.75) 厘米，3 条，占 0.075%</title></rect>
+      <rect x="890.5" y="669.525" width="17" height="0.475" fill="#167A6C"><title>[4.75, 5) 厘米，1 条，占 0.025%</title></rect>
+      <rect x="908.5" y="670" width="17" height="0" fill="#167A6C"><title>[5, 5.25) 厘米，0 条，占 0%</title></rect>
+      <rect x="926.5" y="670" width="17" height="0" fill="#167A6C"><title>[5.25, 5.5) 厘米，0 条，占 0%</title></rect>
+      <rect x="944.5" y="669.525" width="17" height="0.475" fill="#167A6C"><title>[5.5, 5.75) 厘米，1 条，占 0.025%</title></rect>
+      <rect x="962.5" y="669.525" width="17" height="0.475" fill="#167A6C"><title>[5.75, 6) 厘米，1 条，占 0.025%</title></rect>
+    </g>
+  </g>
+  <text x="548" y="738" text-anchor="middle" fill="#153B44" font-weight="650" font-size="23">位移 x（厘米）</text>
+</svg>

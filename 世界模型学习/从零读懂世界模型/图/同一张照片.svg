@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1000" height="530" viewBox="0 0 1000 530" role="img" aria-labelledby="title desc"
+     font-family="Microsoft YaHei, Noto Sans SC, PingFang SC, Source Han Sans SC, sans-serif">
+  <title id="title">同一台相机记录小车的两次试验</title>
+  <desc id="desc">每张画面里，轨道从左到右依次是第 0、1、2 格，白线画在第 1 格。上排甲，半秒前和现在小车都在 1。下排乙，半秒前在 0，现在在 1。右边两张照片完全相同。</desc>
+  <defs>
+    <g id="track">
+      <rect x="1" y="1" width="398" height="170" rx="17" fill="#E7F3F0" stroke="#BBD5CF" stroke-width="2"/>
+      <path d="M2 77H398V154Q398 170 382 170H18Q2 170 2 154Z" fill="#F6EBD9"/>
+      <path d="M2 77H398" stroke="#C3D5CB" stroke-width="2"/>
+      <path d="M16 32V16H32M368 16H384V32" stroke="#6D9C95" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="23" y="100" width="354" height="27" rx="6" fill="#456D70"/>
+      <path d="M26 102H374" stroke="#173E45" stroke-width="4" stroke-linecap="round"/>
+      <path d="M70 108V119M330 108V119" stroke="#DEEBE6" stroke-width="4" stroke-linecap="round"/>
+      <rect x="192" y="100" width="16" height="27" fill="white"/>
+      <g text-anchor="middle" font-size="25" font-weight="700" fill="#153B44">
+        <text x="70" y="157">0</text>
+        <text x="200" y="157">1</text>
+        <text x="330" y="157">2</text>
+      </g>
+    </g>
+    <g id="cart">
+      <ellipse cx="0" cy="101" rx="42" ry="3" fill="#163B44" opacity=".18"/>
+      <rect x="-23" y="24" width="46" height="47" rx="5" fill="#DB5649" stroke="#9E3027" stroke-width="2.5"/>
+      <path d="M-6 25H6V41L0 37L-6 41Z" fill="#FFDBB9"/>
+      <path d="M-17 32V62" stroke="#F0816D" stroke-width="3" stroke-linecap="round"/>
+      <rect x="-39" y="71" width="78" height="16" rx="5" fill="#238575" stroke="#174C47" stroke-width="2.5"/>
+      <path d="M-32 76H32" stroke="#77BDAB" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#153B44" stroke="#F6EBD9" stroke-width="1">
+        <circle cx="-23" cy="91" r="10"/>
+        <circle cx="23" cy="91" r="10"/>
+      </g>
+      <g fill="#B4D9CD">
+        <circle cx="-23" cy="91" r="4"/>
+        <circle cx="23" cy="91" r="4"/>
+      </g>
+    </g>
+    <g id="at-one">
+      <use xlink:href="#track"/>
+      <use xlink:href="#cart" x="200"/>
+    </g>
+    <g id="at-zero">
+      <use xlink:href="#track"/>
+      <use xlink:href="#cart" x="70"/>
+    </g>
+  </defs>
+  <rect width="1000" height="530" fill="#FFFDF9"/>
+  <text x="38" y="49" fill="#153B44" font-size="32" font-weight="700">同一辆车，两次试验</text>
+  <g transform="translate(784 21)" fill="none" stroke="#46626B" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M4 8H10L14 3H23L27 8H32Q36 8 36 12V25Q36 29 32 29H4Q0 29 0 25V12Q0 8 4 8Z"/>
+    <circle cx="18" cy="18" r="6.5"/>
+  </g>
+  <text x="962" y="45" text-anchor="end" fill="#46626B" font-size="21" font-weight="600">相机位置固定</text>
+  <path d="M38 70H962" stroke="#CCDCD8" stroke-width="2"/>
+  <path d="M500 89V505" fill="none" stroke="#A8C5BC" stroke-width="2" stroke-dasharray="6 7"/>
+  <g text-anchor="middle" font-size="28" font-weight="700">
+    <text x="280" y="112" fill="#46626B">半秒前</text>
+    <text x="720" y="112" fill="#0D766B">现在</text>
+    <text x="41" y="229" fill="#153B44">甲</text>
+    <text x="41" y="429" fill="#153B44">乙</text>
+  </g>
+  <use xlink:href="#at-one" x="80" y="133"/>
+  <use xlink:href="#at-one" x="520" y="133"/>
+  <use xlink:href="#at-zero" x="80" y="333"/>
+  <use xlink:href="#at-one" x="520" y="333"/>
+</svg>

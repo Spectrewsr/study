@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>推一次，再看一眼？ · 小车实验</title>
+<style>
+  :root {
+    --paper:#f5f4ed; --panel:#fffefa; --ink:#193632; --small:#536860;
+    --edge:#dedfd3; --green:#146552; --accent:#b74c23; --focus:#1255ad;
+    --near:#e8eff4; --near-text:#38546a;
+    --hit:#d8eee4; --hit-text:#105942;
+    --far:#f9e7d6; --far-text:#934014;
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink); background:var(--paper); font-variant-numeric:tabular-nums;
+  }
+  * { box-sizing:border-box }
+  body, h1, h2, p, figure { margin:0 }
+  body { line-height:1.55; font-size:15px }
+  main { width:min(1100px, 96%); margin:0 auto; padding:22px 0 24px }
+  h1 { font-size:clamp(26px, 3.4vw, 36px); line-height:1.25; letter-spacing:.02em }
+  h2 { font-size:19px; line-height:1.35 }
+  strong { font-weight:700 }
+  button { font:inherit; color:inherit; cursor:pointer; border:0; padding:0; background:none }
+  button:disabled { cursor:default; opacity:.45 }
+  :is(button,a):focus-visible, .choice input:focus-visible + span {
+    outline:3px solid var(--focus); outline-offset:3px; z-index:2;
+  }
+  a { color:var(--green); text-underline-offset:4px; font-size:14px }
+  .small { font-size:13px; color:var(--small) }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:10px }
+  .hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .intro { margin:5px 0 15px; color:var(--small) }
+  .panel { background:var(--panel); border:1px solid var(--edge); border-radius:17px; padding:17px 20px }
+  .control { display:flex; justify-content:space-between; gap:14px; padding:0 0 15px }
+  .setting { display:flex; align-items:center; gap:10px }
+  .choices { display:flex; gap:3px; border:1px solid #d8dbd0; padding:3px; border-radius:13px; background:#e9ece3 }
+  .choice { position:relative; display:flex; justify-content:center; cursor:pointer; flex:1 }
+  .choice input { position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer }
+  .choice span {
+    display:block; border-radius:10px; line-height:1.4; min-height:39px; padding:9px 15px;
+    white-space:nowrap; font-weight:600; width:100%; text-align:center; font-size:14px;
+  }
+  .choice input:checked + span { background:var(--ink); color:white }
+  .choice:hover input:not(:checked) + span { background:#f6f7f2 }
+  .panels { display:grid; grid-template-columns:1.3fr 1fr; gap:15px }
+  .panels > * { min-width:0 }
+  .matrix { display:flex; flex-direction:column; justify-content:space-between }
+  .metric { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap }
+  .metric strong { font-size:26px; color:var(--green); font-weight:750; line-height:1.2 }
+  .metric span:last-child { color:var(--green); font-weight:600 }
+  .caption { margin:7px 0 5px }
+  table { border-spacing:0; border-collapse:collapse; width:100%; table-layout:fixed }
+  th { font-weight:500; text-align:center; padding:3px 2px; font-size:13px; color:var(--small) }
+  th:first-child { width:22%; text-align:left }
+  tbody th b { display:block; color:var(--ink); font-size:15px }
+  td { padding:4px }
+  .split td, .split th { padding-top:11px }
+  tr.split { border-top:1px dashed #b4c5ba }
+  tr.before td, tr.before th { padding-bottom:11px }
+  [data-end="0"] { --surface:var(--near); --tone:var(--near-text) }
+  [data-end="1"] { --surface:var(--hit); --tone:var(--hit-text) }
+  [data-end="2"] { --surface:var(--far); --tone:var(--far-text) }
+  .ticket {
+    position:relative; display:grid; align-content:center; height:55px;
+    width:100%; border-radius:10px; color:var(--tone); background:var(--surface);
+    border:1px solid transparent; line-height:1.4;
+  }
+  .ticket:hover { border-color:var(--tone) }
+  .ticket[aria-pressed=true] { box-shadow:0 0 0 2px var(--ink); border-color:var(--panel) }
+  .ticket[aria-pressed=true]::after {
+    content:""; position:absolute; top:5px; right:5px; width:6px; height:6px; border-radius:50%; background:var(--ink);
+  }
+  .path { font-size:16px; font-weight:700; white-space:nowrap }
+  .result { font-size:12px }
+  .sums { display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; padding-top:9px }
+  .sum { color:var(--tone); font-size:14px; display:flex; align-items:center; justify-content:center; gap:6px }
+  .sum b { font-size:19px }
+  .sum::before { content:""; width:10px; height:10px; border-radius:3px; background:var(--tone) }
+  .explain { margin-top:10px; border-top:1px solid var(--edge); padding-top:9px; font-size:14px }
+  .selector-info { color:var(--green); font-weight:600; font-size:14px }
+  .trace { display:flex; flex-direction:column }
+  figure { background:#edf2e9; margin:12px 0 6px; border-radius:12px; overflow:hidden }
+  figure svg { display:block; width:100%; height:auto; max-height:134px }
+  .track-text { fill:#314d44; font-size:14px; font-weight:650; text-anchor:middle }
+  #cart { transition:transform .34s cubic-bezier(.2,.6,.3,1) }
+  .steps { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:6px 0 8px }
+  .stage {
+    display:block; text-align:left; background:#f7f7f2; border:1px solid var(--edge);
+    padding:8px 12px; border-radius:11px;
+  }
+  .stage b { display:block; font-size:16px; margin-top:2px }
+  .stage[aria-pressed=true] { border-color:var(--green); background:#edf5ee; box-shadow:inset 0 0 0 1px var(--green) }
+  .stage:hover { border-color:var(--green) }
+  #reason { margin:3px 0 10px; font-size:14px; min-height:43px }
+  .math { border-top:1px solid var(--edge); padding-top:8px; margin-top:auto }
+  #equation { font-size:20px; font-weight:700; letter-spacing:.01em; color:var(--green) }
+  .simulate { margin-top:15px; display:flex; align-items:center; justify-content:space-between; gap:16px }
+  .simulation-title { display:flex; flex-wrap:wrap; gap:5px 14px; align-items:baseline; margin-bottom:4px }
+  #score { font-weight:650; color:var(--green); font-size:16px }
+  .actions { display:flex; align-items:center; gap:8px; flex-shrink:0 }
+  .action { padding:10px 14px; border-radius:10px; border:1px solid var(--green); min-height:43px; color:var(--green); font-weight:600 }
+  .action.primary { background:var(--green); color:white }
+  .action.muted { border-color:transparent; color:var(--small); font-size:14px }
+  .action:not(:disabled):hover { background:var(--ink); color:white }
+  .foot { margin:10px 2px 0 }
+  noscript { display:block; margin:12px; color:var(--accent) }
+  @media (prefers-reduced-motion:reduce) { #cart { transition:none } }
+  @media (min-width:791px) and (max-height:820px) {
+    main { padding:14px 0 }
+    .intro { margin:3px 0 10px }
+    .control { padding-bottom:10px }
+    .panel { padding-top:13px; padding-bottom:13px }
+    .simulate { margin-top:10px }
+    .ticket { height:52px }
+    .foot { margin-top:7px }
+  }
+  @media (max-width:930px) {
+    .panel { padding:15px }
+    .choice span { padding:9px 11px }
+    .panels { gap:10px; grid-template-columns:1.15fr 1fr }
+    .path { font-size:14px }
+    .metric strong { font-size:22px }
+    .sum { font-size:13px; gap:4px }
+    .sum b { font-size:17px }
+    .simulate { margin-top:10px }
+  }
+  @media (max-width:790px) {
+    main { max-width:620px; padding-top:14px }
+    .panels { grid-template-columns:1fr }
+    .control { flex-direction:column; gap:5px; padding-bottom:10px }
+    .choices { flex:1 }
+    .choice span { padding:10px 5px }
+    .simulate { flex-direction:column; align-items:stretch; gap:10px }
+    .actions > * { flex:auto }
+    .caption { margin:6px 0 }
+    #reason { min-height:0 }
+    .ticket { height:52px }
+    .foot { padding:0 2px }
+  }
+  @media (max-width:490px) {
+    main { width:calc(100% - 20px) }
+    h1 { font-size:25px }
+    h2 { font-size:17px }
+    .intro { font-size:14px; margin-bottom:10px }
+    .setting { gap:6px; font-size:13px }
+    .choice span { font-size:13px; padding:10px 3px }
+    .panel { padding:12px 10px }
+    .metric { gap:4px }
+    .metric strong { font-size:20px }
+    .metric span { font-size:13px }
+    .caption, th, .small { font-size:12px }
+    tbody th b { font-size:13px }
+    td { padding:3px }
+    .ticket { height:50px; border-radius:7px }
+    .ticket[aria-pressed=true]::after { width:4px; height:4px; right:2px; top:2px }
+    .sum { font-size:12px; gap:3px }
+    .sum b { font-size:16px }
+    .sum::before { width:7px; height:7px }
+    .action { padding:9px 8px; font-size:14px }
+    .stage { padding:7px 10px }
+    #equation { font-size:18px }
+  }
+  @media (max-width:370px) {
+    .choice span { padding:10px 1px; font-size:12px }
+    td { padding:2px }
+    .path { font-size:12px }
+    .row { gap:4px }
+    h1 { font-size:22px }
+    h2 { font-size:16px }
+    .sum::before, .metric span:first-child { display:none }
+    .stage { padding:6px }
+    .stage b { font-size:14px }
+    .math .row { flex-wrap:wrap }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="row">
+      <h1>推一次，再看一眼？</h1>
+      <a href="小车.md">纸上推导（MD）</a>
+    </div>
+    <p class="intro">小车从第 0 格出发，第一拍都推。第二拍结束时，恰好在白线所在的第 <strong>1</strong> 格就赢。</p>
+  </header>
+  <noscript>请在浏览器中开启 JavaScript，或打开上面的纸上推导。</noscript>
+  <div class="control">
+    <div class="setting" role="radiogroup" aria-labelledby="planLabel">
+      <b id="planLabel">方案</b>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="plan" value="A" checked><span>A 先推后刹</span></label>
+        <label class="choice"><input type="radio" name="plan" value="B"><span>B 连推两次</span></label>
+        <label class="choice"><input type="radio" name="plan" value="C"><span>C 看后再选</span></label>
+      </div>
+    </div>
+    <div class="setting" role="radiogroup" aria-labelledby="floorLabel">
+      <b id="floorLabel">地面</b>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="floor" value="old" checked><span>原记录</span></label>
+        <label class="choice"><input type="radio" name="floor" value="new"><span>换地面</span></label>
+      </div>
+    </div>
+  </div>
+  <div class="panels">
+    <section class="panel matrix" aria-labelledby="matrixTitle">
+      <div class="row">
+        <h2 id="matrixTitle">16 种抽签组合</h2>
+        <div class="metric"><span class="small">计算胜率</span><strong id="wins"></strong><span id="percent"></span></div>
+      </div>
+      <p class="small caption" id="matrixHint">每拍从 4 张签里抽 1 张后放回。行看第一拍的签，列看第二拍的签。点格子看路线。</p>
+      <table aria-labelledby="matrixTitle" aria-describedby="matrixHint">
+        <thead><tr><th scope="col">第一拍 ↓</th><th scope="col">1 号签</th><th scope="col">2 号签</th><th scope="col">3 号签</th><th scope="col">4 号签</th></tr></thead>
+        <tbody id="grid"></tbody>
+      </table>
+      <div class="sums">
+        <span class="sum" data-end="0">未到 <b id="sum0"></b>组</span>
+        <span class="sum" data-end="1">到线 <b id="sum1"></b>组</span>
+        <span class="sum" data-end="2">过头 <b id="sum2"></b>组</span>
+      </div>
+      <p class="explain" id="counting"></p>
+    </section>
+    <section class="panel trace" aria-labelledby="routeTitle">
+      <div class="row">
+        <h2 id="routeTitle">看这一条路线</h2>
+        <span id="pair" class="selector-info"></span>
+      </div>
+      <figure>
+        <svg viewBox="0 0 400 136" role="img" aria-labelledby="sceneText">
+          <title id="sceneText">小车轨道</title>
+          <defs>
+            <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+              <path d="M0 0V6" stroke="#c3d7c8" stroke-width="2"/>
+            </pattern>
+          </defs>
+          <rect x="163" y="0" width="74" height="103" fill="url(#hatch)"/>
+          <rect x="0" y="83" width="400" height="18" fill="#7d968b"/>
+          <rect x="0" y="81" width="400" height="4" fill="#37584e"/>
+          <path d="M200 81v20" stroke="white" stroke-width="10"/>
+          <path d="M60 87v9M340 87v9" stroke="#e1ebe3" stroke-width="3"/>
+          <path d="M237 81V18" stroke="#146552" stroke-width="2.5"/>
+          <path d="M237 18h31l-8 8 8 8h-31Z" fill="#146552"/>
+          <g class="track-text">
+            <text x="60" y="123">0　起点</text>
+            <text x="200" y="123">1　白线</text>
+            <text x="340" y="123">2　过头</text>
+          </g>
+          <g id="cart">
+            <rect x="-19" y="23" height="36" width="38" rx="4" fill="#db5649" stroke="#9e3027" stroke-width="2"/>
+            <path d="M-5 24H5V37L0 34 -5 37Z" fill="#ffdbb9"/>
+            <rect x="-32" y="59" width="64" height="13" rx="5" fill="#26725c" stroke="#153e32" stroke-width="2"/>
+            <g fill="#173e35" stroke="#edf2e9" stroke-width="1">
+              <circle cx="-19" cy="74" r="8"/><circle cx="19" cy="74" r="8"/>
+            </g>
+            <g fill="#b6d5ca"><circle cx="-19" cy="74" r="3"/><circle cx="19" cy="74" r="3"/></g>
+          </g>
+        </svg>
+      </figure>
+      <p class="small">点选第一拍或第二拍，查看那一刻的位置。</p>
+      <div class="steps">
+        <button type="button" class="stage" id="first"><span class="small" id="firstSign"></span><b id="firstMove"></b></button>
+        <button type="button" class="stage" id="second"><span class="small" id="secondSign"></span><b id="secondMove"></b></button>
+      </div>
+      <p id="reason"></p>
+      <div class="math">
+        <div class="row"><span id="route"></span><strong id="equation"></strong></div>
+        <div class="small" id="why"></div>
+        <div class="small" id="weight"></div>
+      </div>
+    </section>
+  </div>
+  <section class="panel simulate" aria-labelledby="simulateTitle">
+    <div>
+      <div class="simulation-title"><h2 id="simulateTitle">随机模拟</h2><span id="score"></span></div>
+      <p class="small">每拍独立抽签，允许重复。各方案和地面分开统计，手选格子不计入。</p>
+    </div>
+    <div class="actions">
+      <button class="action primary" type="button" id="once">抽 1 次</button>
+      <button class="action" type="button" id="batch">抽 16 次</button>
+      <button class="action muted" type="button" id="reset">清零</button>
+    </div>
+  </section>
+  <footer class="small foot"><strong id="floorNote"></strong> 上方计算和随机模拟都用虚构数据。要知道实车胜率，还需在真实地面独立试验。</footer>
+  <div class="hidden" id="announce" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script>
+"use strict";
+
+// 每个数组都对应《小车》表格中的四张签。数组下标从 0 起，签号从 1 起。
+const floors = {
+  old: { pushFrom0:[1,1,1,0], brakeAt1:[1,1,1,2] },
+  new: { pushFrom0:[1,1,0,0], brakeAt1:[1,1,2,2] }
+};
+const brakeAt0 = [0,0,0,0], pushFrom1 = [2,2,2,2];
+const outcomes = ["未到", "到线", "过头"];
+
+function enumerate(plan, floor) {
+  const { pushFrom0, brakeAt1 } = floors[floor];
+  const paths = [], counts = [0,0,0], winsFrom = [0,0];
+  pushFrom0.forEach((middle, row) => {
+    const brake = plan === "A" || (plan === "C" && middle === 1);
+    const action = brake ? "刹" : "推";
+    const choices = middle === 1 ? (brake ? brakeAt1 : pushFrom1)
+                                 : (brake ? brakeAt0 : pushFrom0);
+    choices.forEach((end, column) => {
+      const n1 = pushFrom0.filter(x => x === middle).length;
+      const n2 = choices.filter(x => x === end).length;
+      counts[end]++;
+      if (end === 1) winsFrom[middle]++;
+      paths.push({row, column, middle, action, end, n1, n2});
+    });
+  });
+  return { paths, counts, winsFrom };
+}
+
+const $ = id => document.getElementById(id);
+const say = (id, text) => { $(id).textContent = text; };
+const percent = (n, total) => (100 * n / total).toLocaleString("zh-CN", {maximumFractionDigits:2}) + "%";
+const selectedRadio = name => document.querySelector('input[name="' + name + '"]:checked').value;
+const saved = history.state?.cartDemo;
+const buttons = [], headers = [], stats = new Map(saved?.records);
+let plan, floor, model, record;
+let index = saved?.index ?? 13, stage = 2; // 默认第 4 行第 2 列，换成 C 最容易看到反馈的作用。
+
+function makeTable() {
+  for (let r = 0; r < 4; r++) {
+    const tr = document.createElement("tr");
+    const head = document.createElement("th");
+    head.scope = "row";
+    tr.appendChild(head);
+    headers.push(head);
+    for (let c = 0; c < 4; c++) {
+      const td = document.createElement("td");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ticket";
+      const i = r * 4 + c;
+      button.addEventListener("click", () => inspect(i));
+      button.addEventListener("keydown", event => {
+        const delta = {ArrowUp:-4, ArrowDown:4, ArrowLeft:-1, ArrowRight:1}[event.key];
+        if (!delta) return;
+        event.preventDefault();
+        const next = i + delta;
+        if (next < 0 || next > 15 || (delta === -1 && c === 0) || (delta === 1 && c === 3)) return;
+        inspect(next);
+        buttons[next].focus();
+      });
+      buttons.push(button);
+      td.appendChild(button);
+      tr.appendChild(td);
+    }
+    $("grid").appendChild(tr);
+  }
+}
+
+function drawTable() {
+  const {paths, counts, winsFrom} = model;
+  say("wins", counts[1] + "/16");
+  say("percent", percent(counts[1], 16));
+  counts.forEach((n,i) => say("sum" + i, n));
+  paths.forEach(({row, column, middle, action, end}, i) => {
+    const name = "0→" + middle + "→" + end;
+    if (column === 0) {
+      const h = headers[row];
+      h.innerHTML = (row + 1) + " 号签<b>" + (middle === 0 ? "留" : "到") + " " + middle + " 再" + action + "</b>";
+      const split = floors[floor].pushFrom0.indexOf(0);
+      h.parentNode.className = row === split ? "split" : row === split - 1 ? "before" : "";
+    }
+    const button = buttons[i];
+    button.dataset.end = end;
+    button.innerHTML = '<span class="path">' + name + '</span><span class="result">' + outcomes[end] + '</span>';
+    button.setAttribute("aria-label", "第一拍抽 " + (row+1) + " 号到 " + middle + "，第二拍" + action +
+      "，抽 " + (column+1) + " 号到 " + end + "，" + outcomes[end]);
+  });
+  say("counting", "赢的组合中，" + winsFrom[1] + " 组先到线再留下，" +
+    winsFrom[0] + " 组第二拍才到线。");
+  const p = floor === "old" ? "3/4" : "1/2";
+  say("floorNote", (floor === "old" ? "原记录" : "新地面") +
+    "中，从起点推到 1 和刚到 1 就刹住的概率均为 " + p + "。");
+}
+
+function showStage(which) {
+  stage = which;
+  const path = model.paths[index];
+  const position = stage === 1 ? path.middle : path.end;
+  $("cart").style.transform = "translateX(" + (60 + position * 140) + "px)";
+  $("first").setAttribute("aria-pressed", String(stage === 1));
+  $("second").setAttribute("aria-pressed", String(stage === 2));
+  say("sceneText", "第 " + stage + " 拍后，小车在第 " + position + " 格。");
+}
+
+function inspect(i, source = "选中") {
+  index = i;
+  const {row, column, middle, action, end, n1, n2} = model.paths[i];
+  buttons.forEach((button,j) => {
+    button.setAttribute("aria-pressed", String(j === i));
+    button.tabIndex = j === i ? 0 : -1;
+  });
+  say("pair", source + " " + (row+1) + " 号、" + (column+1) + " 号");
+  say("firstSign", "第一拍 · " + (row+1) + " 号签");
+  say("secondSign", "第二拍 · " + (column+1) + " 号签");
+  say("firstMove", "推　0 → " + middle);
+  say("secondMove", action + "　" + middle + " → " + end);
+  const why = plan === "C" ? "C 看见车在 " + middle + "，才决定" + action + "。"
+                           : plan + " 预先定好" + action + "，不看第一拍的结果。";
+  const other = action === "推" ? (middle === 1 ? "C" : "A") : (middle === 1 ? "B" : "C");
+  const otherEnd = enumerate(other, floor).paths[i].end;
+  say("reason", why + "同一组签换成 " + other + "，车会到 " + otherEnd + "。");
+  say("route", "0 → " + middle + " → " + end);
+  say("equation", n1 + "/4 × " + n2 + "/4 = " + (n1*n2) + "/16");
+  say("why", "第一拍到 " + middle + " 有 " + n1 + " 种抽法，接着到 " + end + " 有 " + n2 + " 种。");
+  say("weight", "走出这条路线的共有 " + (n1*n2) + " 组，每组占 1/16。");
+  showStage(2);
+  say("announce", "方案 " + plan + "，计算胜率 " + $("wins").textContent + "。" +
+    buttons[i].getAttribute("aria-label") + "。同一路线 " + (n1*n2) + " 组。" + $("score").textContent);
+}
+
+function showStats() {
+  const {win, total} = record;
+  say("score", total ? "抽 " + total + " 次，赢 " + win + " 次 · " + percent(win,total) : "还没抽签");
+  $("reset").disabled = total === 0;
+}
+
+function changeModel() {
+  plan = selectedRadio("plan");
+  floor = selectedRadio("floor");
+  model = enumerate(plan, floor);
+  const key = plan + floor;
+  if (!stats.has(key)) stats.set(key, {win:0, total:0});
+  record = stats.get(key);
+  drawTable();
+  showStats();
+  inspect(index);
+}
+
+function sample(times) {
+  for (let i = 0; i < times; i++) {
+    const row = Math.floor(Math.random() * 4);
+    const column = Math.floor(Math.random() * 4);
+    index = row * 4 + column;
+    record.total++;
+    if (model.paths[index].end === 1) record.win++;
+  }
+  showStats();
+  inspect(index, "末次抽到");
+}
+
+// 只记在本页的浏览历史中。读完讲义后退时，让选择、模拟统计和计算胜率保持一致。
+window.addEventListener("pagehide", () => {
+  history.replaceState({cartDemo:{plan, floor, index, stage, records:[...stats]}}, "");
+});
+if (saved) {
+  document.querySelectorAll('input[type="radio"]').forEach(input => {
+    input.checked = input.value === saved[input.name];
+  });
+}
+makeTable();
+document.querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener("change", changeModel));
+$("first").addEventListener("click", () => showStage(1));
+$("second").addEventListener("click", () => showStage(2));
+$("once").addEventListener("click", () => sample(1));
+$("batch").addEventListener("click", () => sample(16));
+$("reset").addEventListener("click", () => {
+  record.win = record.total = 0;
+  showStats();
+  inspect(index);
+  $("once").focus();
+});
+changeModel();
+if (saved?.stage === 1) showStage(1);
+</script>
+</body>
+</html>

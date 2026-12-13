@@ -3041,7 +3041,11 @@ html&gt;body{padding:0}&lt;/style&gt;
       // Ignore missing or invalid cache entries and measure the live frame.
     }
   }
+  // A restored child history entry can replace srcdoc with a blank document.
+  const restoring = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+  if (restoring) frame.remove();
   frame.srcdoc = frameHtml;
+  if (restoring) document.body.prepend(frame);
   delete frame.dataset.srcdoc;
 })();
 </script>

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>第 15 步只改第 15 帧吗？ · 三种计数</title>
+<style>
+  :root {
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;
+    --paper:#f5f4ed; --panel:#fffefa; --ink:#153b44; --muted:#506567; --edge:#d9dfd7;
+    --video:#07675b; --video-bg:#d7eee6; --layer:#385899; --layer-bg:#e3ebfa;
+    --step:#aa461c; --step-bg:#f9e6d8;
+    background:var(--paper); color:var(--ink);
+  }
+  * { box-sizing:border-box }
+  body, p, h1, h2, figure { margin:0 }
+  body { font-size:15px; line-height:1.55 }
+  main { width:min(1080px,96%); margin:auto; padding:22px 0 }
+  h1 { font-size:clamp(26px,3.6vw,35px); line-height:1.3; letter-spacing:.01em }
+  h2 { font-size:19px; line-height:1.4 }
+  a { color:var(--video); text-underline-offset:4px }
+  button, input { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation }
+  button { background:none; border:0; padding:0 }
+  button:disabled { cursor:default; opacity:.4 }
+  :is(button, input, a):focus-visible { outline:3px solid #104aa3; outline-offset:3px; position:relative; z-index:2 }
+  .small { color:var(--muted); font-size:13px }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
+  .intro { margin:5px 0 15px; color:var(--muted) }
+  .intro strong { color:var(--step) }
+  .panel { padding:16px 19px; border:1px solid var(--edge); border-radius:17px; background:var(--panel); min-width:0 }
+  .video { --accent:var(--video); --wash:var(--video-bg) }
+  .layers { --accent:var(--layer); --wash:var(--layer-bg) }
+  .sampling { --accent:var(--step); --wash:var(--step-bg) }
+  .heading { min-height:33px }
+  .readout { color:var(--accent); font-size:16px; font-weight:600 }
+  .readout b { line-height:1.1; font-weight:750; font-size:27px }
+  .total { color:var(--muted); font-size:14px; font-weight:500 }
+  .timeline { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:10px 0 9px }
+  .segment { min-width:0; border-top:3px solid #ced8d3; padding:6px 0 0; color:var(--muted) }
+  .segment.active { border-top-color:var(--video); color:var(--video) }
+  .segment-name { display:flex; justify-content:space-between; align-items:baseline; font-size:14px; gap:5px; margin-bottom:7px }
+  .segment-name b { font-size:15px }
+  .numbers { display:grid; gap:3px; grid-template-columns:repeat(16,minmax(0,1fr)) }
+  .numbers button {
+    border-radius:5px; height:39px; font-size:14px; font-weight:600;
+    color:#4a6262; background:#eef0ec; border:1px solid transparent;
+  }
+  .numbers button:hover { border-color:var(--accent) }
+  .segment.active .numbers button[aria-pressed=false], .numbers button.past { background:var(--wash); color:var(--accent) }
+  .numbers button[aria-pressed=true] { background:var(--accent); color:white }
+  .video .numbers button.source { border:2px dashed var(--video); color:var(--video) }
+  .video .numbers button[aria-pressed=true] { box-shadow:inset 0 -4px 0 #75c5aa }
+  .pick { min-width:0; text-align:left }
+  .pick:hover { text-decoration:underline; text-underline-offset:4px }
+  .condition { font-size:14px }
+  #time { color:var(--video); white-space:nowrap; font-weight:600 }
+  .lower { display:grid; grid-template-columns:1fr 1.6fr; gap:14px; margin-top:14px }
+  .lower .panel { display:flex; flex-direction:column }
+  .hint { font-size:14px; margin:6px 0 12px; color:var(--muted) }
+  .layers .numbers { grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin:auto 0 }
+  .layers .numbers button { border-radius:8px; height:42px; font-size:16px }
+  .annotation { font-size:14px; border-top:1px solid var(--edge); margin-top:14px; padding-top:11px; min-height:57px }
+  .annotation strong { color:var(--accent) }
+  .range-line { display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center; margin:4px 0 12px }
+  .range-line button {
+    background:var(--step-bg); border-radius:10px; min-height:41px;
+    color:var(--step); padding:6px 13px; font-weight:650; font-size:14px;
+  }
+  .range-line button:hover:not(:disabled) { background:var(--step); color:white }
+  #step { accent-color:var(--step); width:100%; min-width:0; height:36px; margin:0; touch-action:pan-y }
+  .draft {
+    display:flex; justify-content:center; align-items:flex-start;
+    gap:clamp(8px,1.5vw,20px); margin:2px 0 8px;
+  }
+  .slice {
+    width:min(16%,80px); display:grid; grid-template-columns:repeat(8,1fr);
+    gap:1px; background:var(--panel); aspect-ratio:1; overflow:hidden; border-radius:5px;
+  }
+  .slice i { display:block; border-radius:1px; transition:background-color .16s }
+  .slice.fixed { margin-right:clamp(6px,1.1vw,14px); position:relative; overflow:visible }
+  .slice.fixed::after {
+    content:""; position:absolute; top:0; bottom:0; right:calc(-1 * clamp(6px,1.1vw,14px) - 1px);
+    border-right:1px dashed #aebbb7;
+  }
+  .draft-labels {
+    display:grid; grid-template-columns:1fr 4fr; gap:16px; justify-content:center;
+    width:min(99%,496px); margin:0 auto 10px; font-size:14px; text-align:center;
+  }
+  .draft-labels > div:first-child { color:#496159 }
+  .draft-labels > div:last-child { color:var(--step) }
+  .draft-labels b, .draft-labels span { display:block }
+  .draft-labels b { font-size:15px }
+  .draft-labels span { font-size:13px; color:var(--muted) }
+  .sampling .annotation { margin-top:auto }
+  .sampling > .small { padding-bottom:10px }
+  .footer { padding:11px 2px 0; font-size:14px; color:var(--muted); align-items:baseline }
+  .footer b { font-weight:650; color:var(--ink) }
+  .links { white-space:nowrap; font-size:13px }
+  .links a + a { margin-left:12px }
+  .hidden { overflow:hidden; width:1px; height:1px; clip-path:inset(50%); position:absolute }
+  noscript { display:block; margin:12px 0; color:var(--step) }
+  @media (prefers-reduced-motion:reduce) { .slice i { transition:none } }
+  @media (max-width:980px) {
+    main { padding-top:15px }
+    .panel { padding:13px }
+    .timeline { gap:12px }
+    .numbers { gap:2px }
+    .numbers button { font-size:13px }
+    .lower { gap:10px; margin-top:10px; grid-template-columns:1fr 1.43fr }
+    .layers .numbers { gap:4px }
+    .draft-labels { gap:10px }
+    .annotation { font-size:13px }
+    .hint { margin-bottom:7px }
+    .footer { gap:6px }
+  }
+  @media (min-width:816px) and (max-width:910px) {
+    .timeline .numbers { grid-template-columns:repeat(8,1fr); gap:3px }
+    .timeline .numbers button { height:31px }
+  }
+  @media (max-width:815px) {
+    main { width:min(96%,690px); padding-top:12px }
+    .timeline { grid-template-columns:1fr; gap:10px }
+    .numbers { gap:4px }
+    .numbers button { font-size:14px }
+    .lower { grid-template-columns:1fr }
+    .layers .numbers { grid-template-columns:repeat(14,1fr) }
+    .layers .numbers button { font-size:14px; height:36px }
+    .annotation { min-height:0; margin-top:10px; padding-top:8px }
+    .sampling { grid-row:1 }
+    .footer { margin:0 3px }
+    .video .row:last-child { gap:4px }
+    .intro { margin-bottom:10px }
+    .draft { gap:clamp(7px,3vw,18px) }
+    .slice.fixed { margin-right:10px }
+    .slice.fixed::after { right:-12px }
+  }
+  @media (max-width:545px) {
+    body { font-size:14px }
+    main { width:calc(100% - 20px) }
+    .row { gap:4px }
+    h1 { font-size:24px }
+    h2 { font-size:17px }
+    header .row { gap:0 }
+    header .small { font-size:12px }
+    .panel { padding:11px; border-radius:14px }
+    .segment-name { font-size:13px; margin-bottom:5px }
+    .segment-name b { font-size:14px }
+    .segment { padding-top:4px }
+    .readout { font-size:14px }
+    .readout b { font-size:23px }
+    .total { font-size:13px }
+    .timeline { margin-top:7px; gap:8px }
+    .numbers { grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px }
+    .numbers button { height:34px }
+    .condition, .hint, .footer { font-size:13px }
+    .layers .numbers { grid-template-columns:repeat(7,1fr); gap:4px }
+    .range-line { gap:9px }
+    .range-line button { padding:7px 9px; font-size:13px }
+    .draft-labels { gap:7px; grid-template-columns:1.1fr 4fr; font-size:13px }
+    .draft-labels b { font-size:13px }
+    .draft-labels span { font-size:12px }
+    .draft { gap:2.2vw }
+    .slice.fixed { margin-right:8px }
+    .slice.fixed::after { right:-9px }
+    .footer .links { margin-top:3px }
+  }
+  @media (max-width:380px) {
+    .panel { padding:10px 9px }
+    h2 { font-size:16px }
+    .draft-labels { grid-template-columns:1fr 3fr }
+    .segment-name { font-size:12px }
+    .range-line button { padding:7px }
+    .range-line { gap:6px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="row">
+      <h1>第 15 步只改第 15 帧吗？</h1>
+      <span class="small">Cosmos3-Edge · UMI 前向动力学</span>
+    </div>
+    <p class="intro">拖动<strong>采样步</strong>。哪些色块一起变了？选中的帧号动了吗？</p>
+  </header>
+  <noscript>请在浏览器中开启 JavaScript，或参看第三课的三种计数。</noscript>
+
+  <section class="panel video" aria-labelledby="videoTitle">
+    <div class="row heading">
+      <h2 id="videoTitle">帧 · 最终视频里的时刻</h2>
+      <div class="readout">第 <b id="frameNo"></b> 帧 <span class="total">/ 共 32 帧</span></div>
+    </div>
+    <div class="timeline" id="timeline" aria-label="点选一帧或一段">
+      <div class="segment" id="segment1">
+        <div class="segment-name">
+          <button type="button" class="pick" id="choose1" aria-label="查看第一段，保留段内帧号"><b>第一段</b> · 1 到 16 帧</button>
+          <span>条件是相机首帧 0</span>
+        </div>
+        <div id="frames1" class="numbers" role="group" aria-label="第一段的 16 帧"></div>
+      </div>
+      <div class="segment" id="segment2">
+        <div class="segment-name">
+          <button type="button" class="pick" id="choose2" aria-label="查看第二段，保留段内帧号"><b>第二段</b> · 17 到 32 帧</button>
+          <span>条件是生成的第 16 帧</span>
+        </div>
+        <div id="frames2" class="numbers" role="group" aria-label="第二段的 16 帧"></div>
+      </div>
+    </div>
+    <div class="row condition">
+      <span id="videoHint"></span>
+      <span id="time"></span>
+    </div>
+  </section>
+
+  <div class="lower">
+    <section class="panel layers" aria-labelledby="layerTitle">
+      <div class="row heading">
+        <h2 id="layerTitle">层 · 网络内部</h2>
+        <div class="readout">第 <b id="layerNo"></b> 层 <span class="total">/ 共 28 层</span></div>
+      </div>
+      <p class="hint">点一层看它的位置。每步都依次经过 28 层。</p>
+      <div id="levels" class="numbers" role="group" aria-label="一次网络调用中的 28 层"></div>
+      <p class="annotation" id="layerInfo"></p>
+    </section>
+
+    <section class="panel sampling" aria-labelledby="stepTitle">
+      <div class="row heading">
+        <h2 id="stepTitle">步 · 整段草稿的修改</h2>
+        <div class="readout">第 <b id="stepNo"></b> 步 <span class="total">/ 每段 30 步</span></div>
+      </div>
+      <p class="hint" id="stepHint">拖动只查看这一步改完的草稿。总步数保持 30。</p>
+      <div class="range-line">
+        <button type="button" id="prev">上一步</button>
+        <input aria-label="查看第几个采样步" aria-describedby="stepHint" type="range" id="step" min="1" max="30" value="15" step="1">
+        <button type="button" id="next">下一步</button>
+      </div>
+      <figure aria-labelledby="draftTitle">
+        <div class="draft" id="slices" aria-hidden="true"></div>
+        <figcaption class="draft-labels">
+          <div><b id="given"></b><span>保持固定</span></div>
+          <div><b id="draftTitle"></b><span>4 个时间片 × 每片 64 块，一次更新 256 块</span></div>
+        </figcaption>
+      </figure>
+      <p class="small">一小格是一个视频块，颜色只示意版本变化。时间片也叫潜帧，不能把每片当成独立的 4 张画面。</p>
+      <p class="annotation" id="stepInfo"></p>
+    </section>
+  </div>
+  <footer class="row footer">
+    <span>本例每步调用网络一次。<b>28 层提建议 → 采样器改一次 → 每段重复 30 步 → 解码后保留 16 帧。</b></span>
+    <span class="links"><a href="../入门/03-从小车到视频.md">第三课</a><a href="../复习/源码核对.md">源码核对</a></span>
+  </footer>
+  <div id="announcement" class="hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const text = (id, value) => { $(id).textContent = value; };
+// 后退时同时还原帧、层和步，避免浏览器只恢复滑块而读数回到初值。
+const state = history.state?.counterDemo ?? {frame:7, layer:8, step:15};
+window.addEventListener("pagehide", () => history.replaceState({counterDemo:state}, ""));
+const segment = () => state.frame <= 16 ? 1 : 2;
+const frameRange = () => segment() === 1 ? "1–16" : "17–32";
+const gridLists = {frame:[], layer:[]};
+
+function addNumbers(type, parentId, start, end) {
+  const list = gridLists[type];
+  for (let n = start; n <= end; n++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = n;
+    button.setAttribute("aria-label", "第 " + n + (type === "frame" ? " 帧" : " 层"));
+    button.addEventListener("click", () => select(type,n));
+    button.addEventListener("keydown", event => {
+      const cols = getComputedStyle($(parentId)).gridTemplateColumns.split(" ").length;
+      const key = event.key;
+      const target = {ArrowLeft:n-1, ArrowRight:n+1, ArrowUp:n-cols, ArrowDown:n+cols,
+                      Home:1, End:list.length}[key];
+      if (target === undefined) return;
+      event.preventDefault();
+      if (!list[target-1]) return;
+      select(type,target);
+      list[target-1].focus();
+    });
+    list.push(button);
+    $(parentId).appendChild(button);
+  }
+}
+
+function markNumbers(type) {
+  gridLists[type].forEach((button,i) => {
+    const selected = state[type] === i+1;
+    button.setAttribute("aria-pressed", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    if (type === "layer") button.classList.toggle("past", i+1 < state.layer);
+  });
+}
+
+// 仅给示意格上色。颜色不对应模型权重、真实潜变量或采样器的噪声日程。
+const tiles = [];
+for (let t = 0; t <= 4; t++) {
+  const tile = document.createElement("div");
+  tile.className = t === 0 ? "slice fixed" : "slice";
+  const cells = [];
+  for (let i = 0; i < 64; i++) {
+    const block = document.createElement("i");
+    cells.push(block);
+    tile.appendChild(block);
+  }
+  tiles.push(cells);
+  $("slices").appendChild(tile);
+}
+
+function paint() {
+  const second = segment() === 2;
+  tiles.forEach((slice,t) => slice.forEach((cell,i) => {
+    const x = i%8, y = Math.floor(i/8);
+    if (t === 0) {
+      const light = 55 + ((3*x + 5*y + (second ? 4 : 0)) % 8) * 5;
+      cell.style.backgroundColor = "hsl(166, 23%, " + light + "%)";
+    } else {
+      const version = state.step + (second ? 30 : 0);
+      const a = Math.sin(x*.85 + y*.56 + t + version*.6);
+      const b = Math.cos(x*1.85 - y*2.1 + version*1.1);
+      const light = Math.round(69 + 15*a + 9*b);
+      cell.style.backgroundColor = "hsl(" + Math.round(23 + 7*b) + ", 75%, " + light + "%)";
+    }
+  }));
+}
+
+function renderVideo() {
+  const inFirst = segment() === 1;
+  text("frameNo",state.frame);
+  markNumbers("frame");
+  [1,2].forEach(n => {
+    $("segment"+n).classList.toggle("active", n===segment());
+    $("choose"+n).setAttribute("aria-pressed",String(n===segment()));
+  });
+  gridLists.frame[15].classList.toggle("source", !inFirst);
+  gridLists.frame[15].setAttribute("aria-label", inFirst ? "第 16 帧" : "第 16 帧，也是第二段的输入条件");
+  text("time","距第 0 帧 " + (state.frame/20).toFixed(2) + " 秒 · 20 帧/秒");
+  text("videoHint",inFirst ? "点帧号换时刻。首帧只作条件，16 个动作对应 16 张新画面。" :
+    "切段保留步号便于对照。实际先解码第一段，用第 16 帧从第 1 步接着算，中途没有新实拍。");
+}
+
+function renderLayer() {
+  const n = state.layer;
+  text("layerNo",n);
+  markNumbers("layer");
+  let note = "接收第 " + (n-1) + " 层的结果，交给第 " + (n+1) + " 层。";
+  if (n===1) note = "接收整理好的条件和当前草稿，交给第 2 层。";
+  if (n===28) note = "之后，网络经过归一化和输出头，给出未来块的速度。";
+  $("layerInfo").innerHTML = "<strong>第 " + n + " 层</strong>" + note +
+    "查看层时，采样步和帧号都不变。";
+}
+
+function renderStep() {
+  const n = state.step;
+  $("step").value = n;
+  $("step").setAttribute("aria-valuetext","每段 30 步中的第 " + n + " 步");
+  $("prev").disabled = n === 1;
+  $("next").disabled = n === 30;
+  text("stepNo",n);
+  text("given",segment()===1 ? "首帧 0" : "条件 16");
+  text("draftTitle","第 " + frameRange() + " 帧的压缩表示一起改");
+  paint();
+  const change = n===1 ? "从随机噪声开始" : "第 " + (n-1) + " 版 → 第 " + n + " 版";
+  const note = n===30 ? "解码出 17 帧，去掉条件位置，留下第 " + frameRange() + " 帧。" :
+    "还要 " + (30-n) + " 步才解码。当前选中第 " + state.frame + " 帧，整段 16 帧都在修改范围内。";
+  $("stepInfo").innerHTML = "<strong>" + change + "。</strong>" + note;
+}
+
+function announce() {
+  text("announcement","第 " + segment() + " 段，第 " + state.frame +
+    " 帧。第 " + state.step + " 个采样步，第 " + state.layer +
+    " 层。共同更新第 " + frameRange() + " 帧的压缩表示。");
+}
+
+function select(type,value) {
+  const max = {layer:28,step:30,frame:32}[type];
+  if (!Number.isInteger(value) || value<1 || value>max) return;
+  state[type] = value;
+  if (type==="layer") renderLayer();
+  if (type==="frame") renderVideo();
+  if (type!=="layer") renderStep();
+  announce();
+}
+
+addNumbers("frame","frames1",1,16);
+addNumbers("frame","frames2",17,32);
+addNumbers("layer","levels",1,28);
+$("choose1").addEventListener("click", () => select("frame",(state.frame-1)%16 + 1));
+$("choose2").addEventListener("click", () => select("frame",(state.frame-1)%16 + 17));
+$("step").addEventListener("input", e => select("step",Number(e.currentTarget.value)));
+$("prev").addEventListener("click", () => select("step",state.step-1));
+$("next").addEventListener("click", () => select("step",state.step+1));
+renderVideo();
+renderLayer();
+renderStep();
+</script>
+</body>
+</html>
