@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from functools import lru_cache
 from urllib.parse import unquote
 import xml.etree.ElementTree as ET
 
@@ -17,6 +18,20 @@ from mdit_py_plugins.dollarmath import dollarmath_plugin
 
 
 ROOT = Path(__file__).resolve().parent.parent
+SCORE_DIR = ROOT.parent / "得分函数（Score Function）"
+SCORE_SLIDES = (
+    SCORE_DIR / "assets/mit-6s184-conditional-path.png",
+    SCORE_DIR / "assets/mit-6s184-gaussian-score.png",
+    SCORE_DIR / "assets/mit-6s184-conditional-overview.png",
+    SCORE_DIR / "assets/mit-6s184-conditional-coefficients.png",
+    SCORE_DIR / "assets/mit-6s184-marginal-path.png",
+    SCORE_DIR / "assets/mit-6s184-score-matching.png",
+    SCORE_DIR / "assets/mit-6s184-algorithm-5-training.png",
+    SCORE_DIR / "assets/mit-6s184-algorithm-3-training.png",
+    SCORE_DIR / "assets/mit-6s184-algorithm-1-euler.png",
+    SCORE_DIR / "assets/mit-6s184-sde-sampling.png",
+    SCORE_DIR / "assets/mit-6s184-fokker-planck.png",
+)
 BOOK = ROOT / "离线阅读.html"
 TEMPLATE = ROOT / "工具/阅读模板.html.in"
 MARKDOWN = (MarkdownIt("commonmark", {"html": True})
@@ -63,8 +78,7 @@ def catalog():
         yield key, "复习与查证", name, f"复习/{name}.md"
     yield "plan", "原始笔记", "世界模型学习路线", "../00-世界模型学习路线.md"
     yield "ot", "原始笔记", "从两条平行线理解最优传输", "../最优传输（Optimal Transport）/01-从两条平行线理解最优传输.md"
-    yield "gauss", "原始笔记", "从高斯分布推导得分函数", "../得分函数（Score Function）/01-从高斯分布推导得分函数.md"
-    yield "score-refs", "原始笔记", "得分函数学习资料", "../得分函数（Score Function）/02-得分函数学习资料.md"
+    yield "gauss", "原始笔记", "得分函数与流匹配", "../得分函数（Score Function）/README.md"
     yield "log", "原始笔记", "编写与验证记录", "编写与验证记录.md"
     for key, lab in LABS:
         yield "py-" + key, "实验源码", lab + ".py", f"实验/{lab}.py"
@@ -104,16 +118,32 @@ def encode_svg(path):
     return "data:image/svg+xml;base64," + base64.b64encode(content).decode("ascii")
 
 
+@lru_cache(maxsize=None)
+def section_ids(path):
+    """将 Markdown 的纯文字标题映射到阅读模板使用的章节编号。"""
+    doc = BeautifulSoup(MARKDOWN.render(read(path)), "html.parser")
+    return {h.get_text().strip(): f"sec{n}"
+            for n, h in enumerate(doc.select("h2, h3, h4"), 1)}
+
+
 def page_link(origin, target, index):
     if target.startswith(("https://", "http://")):
         return target
-    local = (origin.parent / unquote(target)).resolve()
+    filename, _, fragment = target.partition("#")
+    local = (origin.parent / unquote(filename)).resolve() if filename else origin
+    if local in SCORE_SLIDES:
+        return "#fig/" + local.stem
     if local in (BOOK, ROOT.parents[1] / "README.md"):
         return "#start"
     if local.suffix == ".svg" and local.parent == ROOT / "图" and local.is_file():
         return "#fig/" + local.stem
     if local not in index:
         raise ValueError(f"未知链接 {origin.name} → {unquote(target)}")
+    if fragment:
+        section = section_ids(local).get(unquote(fragment))
+        if not section:
+            raise ValueError(f"未知章节 {origin.name} → {unquote(target)}")
+        return f"#{index[local]}/{section}"
     return "#" + index[local]
 
 
@@ -256,6 +286,9 @@ def compile_book(katex, check=False):
         pages["quiz"]["body"] = pages["quiz"]["body"].replace(
             f'href="#{key}"', f'href="{q["ref"]}"')
     illustrations = {p.stem: encode_svg(p) for p in sorted((ROOT / "图").glob("*.svg"))}
+    for slide in SCORE_SLIDES:
+        illustrations[slide.stem] = "data:image/png;base64," + base64.b64encode(
+            slide.read_bytes()).decode("ascii")
     rendered = subprocess.run(
         ["node", "-e", MATH_JS, katex], input=json.dumps(list(jobs)),
         encoding="utf-8", stdout=subprocess.PIPE, check=True
@@ -282,7 +315,9 @@ def compile_book(katex, check=False):
         q["prompt"] = mathml(q["prompt"])
         for field in ("choices", "why"):
             q[field] = list(map(mathml, q[field]))
-    data = json.dumps(dict(pages=pages, figures=illustrations, questions=questions),
+    # 兼容合并前收藏的资料页书签。
+    aliases = {"score-refs": page_link(SCORE_DIR / "README.md", "#学习资料", index)[1:]}
+    data = json.dumps(dict(pages=pages, figures=illustrations, questions=questions, aliases=aliases),
                       ensure_ascii=False, separators=(",", ":"))
     template = read(TEMPLATE)
     if template.count("%%BOOK_JSON%%") != 1:
